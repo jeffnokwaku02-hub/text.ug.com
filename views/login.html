@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TextUG — Sign in</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/home.css" />
+</head>
+<body class="home-body">
+  <div class="home">
+    <!-- ===== left: brand, collage, headline ===== -->
+    <section class="home-hero" aria-label="About TextUG">
+      <a class="home-logo" href="/login" aria-label="TextUG">
+        <span class="home-logo-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+        </span>
+        <span class="home-logo-word">Text<b>UG</b></span>
+      </a>
+
+      <div class="collage" aria-hidden="true">
+        <!-- story card -->
+        <div class="c-story">
+          <div class="c-progress"><span></span><span></span><span></span></div>
+          <div class="c-chip">● Active now</div>
+          <div class="c-story-text">Exams done!<br />Who's coming to the night market? 🎉</div>
+          <div class="c-story-foot">
+            <span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span>
+          </div>
+        </div>
+
+        <!-- chat card -->
+        <div class="c-chat">
+          <div class="c-chat-head">
+            <span class="c-av c-av-1">AK</span>
+            <div><strong>Study group</strong><small>4 members · 2 active</small></div>
+          </div>
+          <div class="c-bubble them">Library at 4? 📚</div>
+          <div class="c-bubble mine">On my way!</div>
+          <div class="c-bubble them short">Bring the notes 🙏</div>
+          <div class="c-react">👍 3</div>
+          <div class="c-lines"><span></span><span></span></div>
+        </div>
+
+        <!-- voice note card -->
+        <div class="c-voice">
+          <span class="c-play">▶</span>
+          <span class="c-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <small>0:12</small>
+        </div>
+
+        <span class="c-profile"><span class="c-av c-av-2">KB</span></span>
+        <span class="c-emoji">😄</span>
+        <span class="c-heart">❤</span>
+        <span class="c-badge">💬</span>
+      </div>
+
+      <h1 class="home-headline">
+        Text the<br />people who<br />matter <span>to you.</span>
+      </h1>
+    </section>
+
+    <!-- ===== right: sign in / sign up ===== -->
+    <main class="home-panel">
+      <div class="panel-inner">
+        <form id="signin-form" class="home-form" novalidate>
+          <h2>Log in to TextUG</h2>
+          <input name="username" autocomplete="username" placeholder="Username" aria-label="Username" required />
+          <input name="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required />
+          <label class="anon-toggle">
+            <input type="checkbox" name="anon" />
+            <span class="anon-toggle-text">
+              <strong>🕶️ Log in anonymously</strong>
+              <small>Others see a random name like “Swift Otter #4821”. Free for 7 days, then GH₵ 10 a month.</small>
+            </span>
+          </label>
+          <p class="error" role="alert"></p>
+          <button class="btn home-primary" type="submit" data-label="Log in" data-anon-label="🕶️ Log in anonymously">Log in</button>
+          <div class="home-sep"></div>
+          <button type="button" class="btn home-outline" data-show="signup">Create new account</button>
+        </form>
+
+        <form id="signup-form" class="home-form" novalidate hidden>
+          <h2>Create a new account</h2>
+          <p class="home-sub">It's quick and easy.</p>
+          <label>
+            <input name="username" autocomplete="username" placeholder="Username" aria-label="Username" required pattern="[A-Za-z0-9_]{3,20}" />
+            <small>3–20 letters, numbers or underscores</small>
+          </label>
+          <input name="displayName" maxlength="30" autocomplete="nickname" placeholder="Display name (optional)" aria-label="Display name (optional)" />
+          <label>
+            <input name="password" type="password" autocomplete="new-password" placeholder="Password" aria-label="Password" required minlength="8" />
+            <small>At least 8 characters</small>
+          </label>
+          <input name="confirm" type="password" autocomplete="new-password" placeholder="Confirm password" aria-label="Confirm password" required />
+          <label class="anon-toggle">
+            <input type="checkbox" name="anon" />
+            <span class="anon-toggle-text">
+              <strong>🕶️ Start in anonymous mode</strong>
+              <small>Your 7-day free trial starts now. Switch back to your account any time.</small>
+            </span>
+          </label>
+          <p class="error" role="alert"></p>
+          <button class="btn home-gold" type="submit" data-label="Create account" data-anon-label="🕶️ Create account &amp; go anonymous">Create account</button>
+          <div class="home-sep"></div>
+          <button type="button" class="btn home-outline" data-show="signin">I already have an account</button>
+        </form>
+
+        <p class="home-note">🕶️ Anonymous mode hides your name, photo and username. Your posts, Pages, Events, Marketplace and friends still use your real account.</p>
+      </div>
+    </main>
+  </div>
+
+  <footer class="home-foot">
+    <span>TextUG</span>
+    <span>Chats · Groups · Rooms · Stories · Calls</span>
+    <span>© 2026</span>
+  </footer>
+
+  <script src="/js/auth.js"></script>
+</body>
+</html>

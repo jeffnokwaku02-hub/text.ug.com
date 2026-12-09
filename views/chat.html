@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TextUG</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/feed.css" />
+</head>
+<body class="app-body">
+  <!-- ===== top bar ===== -->
+  <header class="topbar">
+    <div class="tb-left">
+      <a class="tb-logo" href="/chat" aria-label="TextUG home">
+        <span class="tb-logo-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></span>
+        <span class="tb-logo-word">Text<b>UG</b></span>
+      </a>
+      <label class="tb-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.41-5.4-5.39A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>
+        <input id="search" type="search" placeholder="Search TextUG" autocomplete="off" aria-label="Search chats and people" />
+      </label>
+    </div>
+
+    <nav class="tb-nav" aria-label="Main">
+      <button type="button" class="tb-tab active" data-view="home" title="Home" aria-label="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 2 10.3V21a1 1 0 0 0 1 1h6.5v-6.5h5V22H21a1 1 0 0 0 1-1V10.3L12 2.6z"/></svg>
+        <span class="tb-label">Home</span>
+      </button>
+      <button type="button" class="tb-tab" data-view="chats" title="Chats" aria-label="Chats">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8l-4 3v-3H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm17 4h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-1v3l-4-3h-6a2 2 0 0 1-2-2h9a3 3 0 0 0 3-3V7z"/></svg>
+        <span class="tb-label">Chats</span>
+        <span class="tb-badge" id="chats-badge" hidden></span>
+      </button>
+      <button type="button" class="tb-tab" data-view="friends" title="Friends" aria-label="Friends">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-7 1.6-7 4.5V20h14v-2.5C16 14.6 12.3 13 9 13zm8-2a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm1 2.1c1.9.5 4 1.6 4 3.9V20h-4v-2.5c0-1.7-.8-3.2-2.2-4.3.7-.1 1.5-.1 2.2-.1z"/></svg>
+        <span class="tb-label">Friends</span>
+        <span class="tb-badge" id="friends-badge" hidden></span>
+      </button>
+      <button type="button" class="tb-tab" data-view="market" title="Marketplace" aria-label="Marketplace">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3h17l1.5 5.5a3.2 3.2 0 0 1-2 3V21a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9.5a3.2 3.2 0 0 1-2-3L3.5 3zm2.5 9.8V20h4v-5h4v5h4v-7.2a3.4 3.4 0 0 1-3-1.1 3.4 3.4 0 0 1-5 0 3.4 3.4 0 0 1-4 1.1z"/></svg>
+        <span class="tb-label">Market</span>
+      </button>
+      <button type="button" class="tb-tab" data-view="stories" title="Stories" aria-label="Stories">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h7v18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm9 0h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7V3zm2 4v2h5V7h-5zm0 4v2h5v-2h-5z"/></svg>
+        <span class="tb-label">Stories</span>
+      </button>
+      <button type="button" class="tb-tab" data-view="anoncall" title="Anon Call" aria-label="Anon Call">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10l2 6.5H5zM2.5 10.5h19V12h-19zM7 13a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 7 13zm10 0a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4zm-7 2.4h4v1.4h-4z"/></svg>
+        <span class="tb-label">Anon Call</span>
+      </button>
+    </nav>
+
+    <div class="tb-right">
+      <span id="conn-status" class="conn-status" hidden>Reconnecting…</span>
+      <button type="button" id="anon-chip" class="anon-chip" hidden title="You're in anonymous mode">🕶️ <span>Anonymous</span></button>
+      <button type="button" id="profile-btn" class="tb-profile" aria-haspopup="menu" aria-expanded="false" aria-label="Your profile"></button>
+      <div id="profile-menu" class="menu" role="menu" hidden></div>
+      <input type="file" id="avatar-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+    </div>
+  </header>
+
+  <div class="views">
+    <!-- ===== home: news feed ===== -->
+    <section class="view view-home" id="view-home">
+      <nav class="home-left" aria-label="Shortcuts">
+        <ul id="home-shortcuts" class="shortcut-list"></ul>
+        <div class="home-left-foot">TextUG © 2026</div>
+      </nav>
+
+      <main class="feed-col" id="feed-col">
+        <div id="home-chips" class="home-chips"></div>
+        <div id="feed-head"></div>
+        <div class="composer-card" id="composer-card">
+          <div class="composer-row">
+            <span id="composer-avatar"></span>
+            <button type="button" class="composer-open" id="composer-open">Share an update with campus…</button>
+          </div>
+          <div class="composer-actions">
+            <button type="button" class="composer-act" data-composer="photo"><span class="ca-icon photo">🖼️</span> Photo</button>
+            <button type="button" class="composer-act" data-composer="feeling"><span class="ca-icon feeling">😊</span> Feeling</button>
+            <button type="button" class="composer-act" data-composer="event"><span class="ca-icon event">📅</span> Event</button>
+          </div>
+        </div>
+        <div id="feed" class="feed"></div>
+        <div id="feed-more" class="feed-more"></div>
+      </main>
+
+      <aside class="home-right" aria-label="Contacts">
+        <div class="home-right-head"><h2>Contacts</h2></div>
+        <ul id="home-contacts" class="contact-list"></ul>
+      </aside>
+    </section>
+
+    <!-- ===== marketplace ===== -->
+    <section class="view view-market" id="view-market" hidden>
+      <aside class="side-panel">
+        <h1>Marketplace</h1>
+        <label class="side-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.41-5.4-5.39A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>
+          <input id="market-search" type="search" placeholder="Search Marketplace" autocomplete="off" aria-label="Search Marketplace" />
+        </label>
+        <button type="button" class="side-item active" data-mtab="all"><span class="side-icon">🏪</span> Browse all</button>
+        <button type="button" class="side-item" data-mtab="mine"><span class="side-icon">🏷️</span> Your listings</button>
+        <button type="button" class="btn soft side-cta" id="listing-new">+ Create new listing</button>
+        <h2 class="side-sub">Categories</h2>
+        <div id="market-cats" class="side-cats"></div>
+      </aside>
+      <main class="side-main">
+        <div class="side-main-head"><h2 id="market-title">Latest listings</h2></div>
+        <div id="market-grid" class="market-grid"></div>
+      </main>
+    </section>
+
+    <!-- ===== pages ===== -->
+    <section class="view view-pages" id="view-pages" hidden>
+      <aside class="side-panel">
+        <h1>Pages</h1>
+        <button type="button" class="side-item active" data-ptab="discover"><span class="side-icon">🧭</span> Discover</button>
+        <button type="button" class="side-item" data-ptab="following"><span class="side-icon">⭐</span> Following</button>
+        <button type="button" class="side-item" data-ptab="mine"><span class="side-icon">🚩</span> Your pages</button>
+        <button type="button" class="btn soft side-cta" id="page-new">+ Create new page</button>
+      </aside>
+      <main class="side-main">
+        <div id="pages-body"></div>
+      </main>
+    </section>
+
+    <!-- ===== events ===== -->
+    <section class="view view-events" id="view-events" hidden>
+      <aside class="side-panel">
+        <h1>Events</h1>
+        <button type="button" class="side-item active" data-etab="upcoming"><span class="side-icon">📅</span> Upcoming</button>
+        <button type="button" class="side-item" data-etab="going"><span class="side-icon">✅</span> Going</button>
+        <button type="button" class="side-item" data-etab="mine"><span class="side-icon">🎤</span> Your events</button>
+        <button type="button" class="btn soft side-cta" id="event-new">+ Create new event</button>
+      </aside>
+      <main class="side-main">
+        <div class="side-main-head"><h2 id="events-title">Upcoming events</h2></div>
+        <div id="events-grid" class="events-grid"></div>
+      </main>
+    </section>
+
+    <!-- ===== chats ===== -->
+    <section class="view view-chats" id="view-chats" hidden>
+      <aside class="sidebar" id="sidebar">
+        <header class="sidebar-head">
+          <h1>Chats</h1>
+          <div class="head-actions">
+            <button type="button" id="new-group" class="round-btn" title="New group chat" aria-label="New group chat">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-7 1.6-7 4.5V21h14v-2.5c0-2.9-3.7-4.5-7-4.5zm10-6V5h-2v3h-3v2h3v3h2v-3h3V8h-3z"/></svg>
+            </button>
+            <button type="button" id="close-sidebar" class="round-btn mobile-only" aria-label="Close chat list">&times;</button>
+          </div>
+        </header>
+
+        <div id="notify-banner" class="notify-banner" hidden>
+          <span>🔔 Get notified when new messages arrive.</span>
+          <button type="button" id="notify-enable" class="btn primary small">Turn on</button>
+          <button type="button" id="notify-dismiss" class="icon-btn" aria-label="Dismiss">&times;</button>
+        </div>
+
+        <div class="lists">
+          <section>
+            <div class="section-head">
+              <h2>Groups</h2>
+              <button type="button" id="new-group-2" class="icon-btn" title="New group chat" aria-label="New group chat">+</button>
+            </div>
+            <ul id="group-list" class="conv-list"></ul>
+          </section>
+          <section>
+            <div class="section-head">
+              <h2>Rooms</h2>
+              <button type="button" id="new-room" class="icon-btn" title="New public room" aria-label="New public room">+</button>
+            </div>
+            <ul id="room-list" class="conv-list"></ul>
+          </section>
+          <section>
+            <div class="section-head"><h2>People</h2></div>
+            <ul id="people-list" class="conv-list"></ul>
+          </section>
+        </div>
+      </aside>
+
+      <div class="backdrop" id="backdrop"></div>
+
+      <main class="chat">
+        <header class="chat-head">
+          <button type="button" id="open-sidebar" class="round-btn mobile-only" aria-label="Open chat list">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12 14 3.2z"/></svg>
+          </button>
+          <span id="chat-avatar" class="chat-avatar"></span>
+          <div class="chat-title">
+            <h1 id="chat-title">Loading…</h1>
+            <p id="chat-sub"></p>
+          </div>
+          <div id="chat-actions" class="chat-actions"></div>
+        </header>
+
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <div id="typing" class="typing"></div>
+
+        <div id="reply-bar" class="reply-bar" hidden>
+          <div class="reply-bar-text">
+            <strong id="reply-bar-title">Replying</strong>
+            <small id="reply-bar-snippet"></small>
+          </div>
+          <button type="button" id="reply-cancel" class="icon-btn" aria-label="Cancel reply" title="Cancel reply (Esc)">&times;</button>
+        </div>
+
+        <div id="blocked-bar" class="blocked-bar" hidden></div>
+
+        <div id="attachment" class="attachment" hidden>
+          <img id="attachment-img" alt="Image to send" />
+          <div class="attachment-info">
+            <strong id="attachment-name"></strong>
+            <small id="attachment-size"></small>
+          </div>
+          <button type="button" id="attachment-remove" class="icon-btn" aria-label="Remove image">&times;</button>
+        </div>
+
+        <div class="composer-wrap">
+          <div id="emoji-picker" class="emoji-picker" hidden>
+            <div id="emoji-tabs" class="emoji-tabs" role="tablist"></div>
+            <div id="emoji-grid" class="emoji-grid"></div>
+          </div>
+
+          <form id="composer" class="composer">
+            <button type="button" id="mic-btn" class="icon-btn tool" title="Record a voice note" aria-label="Record a voice note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3.5 3.5 0 0 1 3.5 3.5v6a3.5 3.5 0 0 1-7 0v-6A3.5 3.5 0 0 1 12 2zm-6.5 9.5a1 1 0 0 1 1 1 5.5 5.5 0 0 0 11 0 1 1 0 1 1 2 0 7.5 7.5 0 0 1-6.5 7.43V22a1 1 0 1 1-2 0v-2.07a7.5 7.5 0 0 1-6.5-7.43 1 1 0 0 1 1-1z"/></svg>
+            </button>
+            <button type="button" id="attach-btn" class="icon-btn tool" title="Send an image" aria-label="Send an image">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v9.6l3.3-3.3a1 1 0 0 1 1.4 0l3.3 3.3 2.3-2.3a1 1 0 0 1 1.4 0L19 15.6V6H5zm10 4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+            </button>
+            <input type="file" id="file-input" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+            <div class="input-pill">
+              <textarea id="input" rows="1" maxlength="2000" placeholder="Aa" aria-label="Message"></textarea>
+              <button type="button" id="emoji-btn" class="icon-btn tool" title="Emoji" aria-label="Emoji" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-3.5 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm7 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM7.8 14a4.5 4.5 0 0 0 8.4 0H7.8z"/></svg>
+              </button>
+            </div>
+            <button class="icon-btn tool send" type="submit" aria-label="Send">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg>
+            </button>
+
+            <div class="recorder" id="recorder" aria-live="polite">
+              <button type="button" id="rec-cancel" class="icon-btn tool" title="Discard" aria-label="Discard voice note">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h2v-8h-2zm3 0v8h2v-8h-2z"/></svg>
+              </button>
+              <div class="rec-pill">
+                <span class="rec-dot" aria-hidden="true"></span>
+                <span class="rec-label">Recording… <small>(max 2:00)</small></span>
+                <span id="rec-time" class="rec-time">0:00</span>
+              </div>
+              <button type="button" id="rec-send" class="icon-btn tool send" aria-label="Send voice note">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div id="drop-hint" class="drop-hint" hidden><span>Drop the image to send it</span></div>
+      </main>
+
+      <aside class="contacts" aria-label="Contacts">
+        <h2 id="contacts-title">Contacts</h2>
+        <ul id="contact-list" class="contact-list"></ul>
+      </aside>
+    </section>
+
+    <!-- ===== friends ===== -->
+    <section class="view view-friends" id="view-friends" hidden>
+      <aside class="friends-nav">
+        <h1>Friends</h1>
+        <button type="button" class="fnav active" data-ftab="all">
+          <span class="fnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-7 1.6-7 4.5V20h14v-2.5C16 14.6 12.3 13 9 13zm8-2a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm1 2.1c1.9.5 4 1.6 4 3.9V20h-4v-2.5c0-1.7-.8-3.2-2.2-4.3.7-.1 1.5-.1 2.2-.1z"/></svg></span>
+          <span class="fnav-label">All friends</span>
+          <span class="fnav-count" id="fcount-all"></span>
+        </button>
+        <button type="button" class="fnav" data-ftab="requests">
+          <span class="fnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-7 1.6-7 4.5V21h14v-2.5c0-2.9-3.7-4.5-7-4.5zm6.3-3.7 1.4-1.4 1.8 1.8 3.3-3.3 1.4 1.4-4.7 4.7-3.2-3.2z"/></svg></span>
+          <span class="fnav-label">Friend requests</span>
+          <span class="badge" id="fcount-requests" hidden></span>
+        </button>
+        <button type="button" class="fnav" data-ftab="sent">
+          <span class="fnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg></span>
+          <span class="fnav-label">Sent requests</span>
+          <span class="fnav-count" id="fcount-sent"></span>
+        </button>
+        <button type="button" class="fnav" data-ftab="suggestions">
+          <span class="fnav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-7 1.6-7 4.5V21h14v-2.5c0-2.9-3.7-4.5-7-4.5zm10-6V5h-2v3h-3v2h3v3h2v-3h3V8h-3z"/></svg></span>
+          <span class="fnav-label">People you may know</span>
+        </button>
+      </aside>
+      <main class="friends-main">
+        <div class="friends-head">
+          <h2 id="friends-title">All friends</h2>
+        </div>
+        <div id="friends-banner"></div>
+        <div id="friend-grid" class="card-grid"></div>
+      </main>
+    </section>
+
+    <!-- ===== stories ===== -->
+    <section class="view view-stories" id="view-stories" hidden>
+      <div class="stories-wrap">
+        <div class="stories-head">
+          <h1>Stories</h1>
+          <p>Photos and updates from everyone on TextUG. Each story disappears after 24 hours.</p>
+        </div>
+        <div id="story-cards" class="story-cards"></div>
+      </div>
+    </section>
+
+    <!-- ===== Anon Call: random calls between people in anonymous mode ===== -->
+    <section class="view view-anoncall" id="view-anoncall" hidden>
+      <div class="rc-lobby" id="rc-lobby">
+        <span class="rc-mask" aria-hidden="true">🕶️</span>
+        <h1>Anon Call</h1>
+        <p class="rc-lead">Talk to a random person on TextUG. Neither of you sees the other’s real name. You both only see your anonymous names.</p>
+        <div id="rc-gate"></div>
+        <div class="rc-start" id="rc-start">
+          <button type="button" class="btn primary rc-go" data-kind="audio">🎙️ Audio call</button>
+          <button type="button" class="btn anon-gold rc-go" data-kind="video">📹 Video call</button>
+        </div>
+        <p class="rc-count" id="rc-count"></p>
+        <ul class="rc-rules">
+          <li>Press <strong>Next</strong> any time to skip to someone else.</li>
+          <li>Be respectful. If someone breaks the rules, press <strong>Report</strong>. Reports are traced to the real account behind the anonymous name.</li>
+          <li>You need anonymous mode on to use Anon Call.</li>
+        </ul>
+      </div>
+
+      <div class="call-stage rc-stage" id="rc-stage" hidden>
+        <video id="rc-remote" class="call-remote" autoplay playsinline></video>
+        <div class="call-info">
+          <span id="rc-avatar"></span>
+          <strong id="rc-name"></strong>
+          <span id="rc-status" class="call-status"></span>
+        </div>
+        <video id="rc-local" class="call-local" autoplay playsinline muted></video>
+        <div class="call-controls">
+          <button type="button" id="rc-mute" class="call-btn" aria-label="Mute microphone" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3.5 3.5 0 0 1 3.5 3.5v6a3.5 3.5 0 0 1-7 0v-6A3.5 3.5 0 0 1 12 2zm-6.5 9.5a1 1 0 0 1 1 1 5.5 5.5 0 0 0 11 0 1 1 0 1 1 2 0 7.5 7.5 0 0 1-6.5 7.43V22a1 1 0 1 1-2 0v-2.07a7.5 7.5 0 0 1-6.5-7.43 1 1 0 0 1 1-1z"/></svg>
+          </button>
+          <button type="button" id="rc-cam" class="call-btn" aria-label="Turn camera off" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11a2 2 0 0 1 2 2v1.5l4-2.5v10l-4-2.5V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>
+          </button>
+          <button type="button" id="rc-report" class="call-btn" aria-label="Report and skip" title="Report and skip">🚩</button>
+          <button type="button" id="rc-next" class="call-btn rc-next" aria-label="Next person">Next ⏭</button>
+          <button type="button" id="rc-stop" class="call-btn red" aria-label="Stop Anon Call" title="Stop">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.120-2.66 1.85a1 1 0 0 1-1.41-.01L.29 13.08a1 1 0 0 1 0-1.41C3.34 8.780 7.46 7 12 7s8.66 1.78 11.71 4.67a1 1 0 0 1 0 1.41l-2.48 2.48a1 1 0 0 1-1.41.01 11.27 11.27 0 0 0-2.67-1.85.99.99 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== dialogs ===== -->
+
+  <dialog id="anon-dialog" class="anon-dialog">
+    <div class="anon-hero">
+      <span class="anon-mask" aria-hidden="true">🕶️</span>
+      <h3>Anonymous mode</h3>
+      <p>Chat under a random name like <strong>“Swift Otter #4821”</strong>. Nobody can see your real name, photo or username while it’s on, and your anonymous messages are never linked to your account.</p>
+    </div>
+    <div id="anon-status" class="anon-status"></div>
+    <ul class="anon-facts">
+      <li>✅ <strong>Free for 7 days</strong> from the first time you turn it on</li>
+      <li>💳 Then <strong>GH₵ 10 for 30 days</strong>, paid with Mobile Money or card through Paystack</li>
+      <li>🔁 Switch back to your real account any time</li>
+      <li>📝 Posting, Pages, Events, Marketplace and friends use your real account</li>
+    </ul>
+    <form id="anon-pay-form" class="anon-pay" novalidate hidden>
+      <label>Email for your receipt
+        <input name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+      </label>
+      <button type="submit" class="btn anon-gold">Pay GH₵ 10 with Paystack</button>
+      <small>You’ll be taken to Paystack’s secure page to pay, then brought back here.</small>
+    </form>
+    <p class="error" id="anon-error" role="alert"></p>
+    <div class="dialog-actions" id="anon-actions"></div>
+  </dialog>
+
+  <dialog id="post-dialog" class="wide">
+    <form id="post-form" novalidate>
+      <h3 class="center-title">New post</h3>
+      <div class="post-as">
+        <span id="post-as-avatar"></span>
+        <div>
+          <strong id="post-as-name"></strong>
+          <select id="post-as" aria-label="Post as"></select>
+        </div>
+      </div>
+      <textarea id="post-body" rows="4" maxlength="5000" placeholder="Share an update…" aria-label="Post text"></textarea>
+      <div id="post-photos" class="photo-picks"></div>
+      <div class="post-add">
+        <span>Add photos or a feeling</span>
+        <button type="button" class="icon-btn" id="post-add-photo" title="Photos" aria-label="Add photos">🖼️</button>
+        <button type="button" class="icon-btn" id="post-add-feeling" title="Feeling" aria-label="Add a feeling">😊</button>
+        <input type="file" id="post-file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
+      </div>
+      <p class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn secondary" id="post-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="post-submit">Post</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="share-dialog" class="wide">
+    <form id="share-form" novalidate>
+      <h3 class="center-title">Share post</h3>
+      <textarea id="share-body" rows="2" maxlength="5000" placeholder="Say something about this…" aria-label="Your comment on the share"></textarea>
+      <div id="share-preview" class="share-preview"></div>
+      <p class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn secondary" id="share-cancel">Cancel</button>
+        <button type="submit" class="btn primary">Share now</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="page-dialog">
+    <form id="page-form" novalidate>
+      <h3>Create a Page</h3>
+      <p class="dialog-note">A Page is a public profile for a club, department, hall, business or community. You can post on it, and people can follow it.</p>
+      <label>Page name <input name="name" maxlength="60" autocomplete="off" /></label>
+      <label>Category <select name="category" id="page-category"></select></label>
+      <label>About <span class="optional">(optional)</span><textarea name="about" rows="3" maxlength="500"></textarea></label>
+      <p class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn secondary" id="page-cancel">Cancel</button>
+        <button type="submit" class="btn primary">Create Page</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="event-dialog">
+    <form id="event-form" novalidate>
+      <h3>Create an event</h3>
+      <button type="button" class="cover-pick" id="event-cover">
+        <img id="event-cover-img" alt="" hidden />
+        <span id="event-cover-label">🖼️ Add a cover photo (optional)</span>
+      </button>
+      <input type="file" id="event-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+      <label>Event name <input name="title" maxlength="100" autocomplete="off" /></label>
+      <div class="two-col">
+        <label>Date <input name="date" type="date" /></label>
+        <label>Time <input name="time" type="time" value="18:00" /></label>
+      </div>
+      <label>Location <input name="place" maxlength="120" placeholder="e.g. Great Hall, Legon" autocomplete="off" /></label>
+      <label>Details <span class="optional">(optional)</span><textarea name="details" rows="3" maxlength="2000"></textarea></label>
+      <p class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn secondary" id="event-cancel">Cancel</button>
+        <button type="submit" class="btn primary">Create event</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="listing-dialog" class="wide">
+    <form id="listing-form" novalidate>
+      <h3>New listing</h3>
+      <div id="listing-photos" class="photo-picks">
+      </div>
+      <button type="button" class="btn secondary small" id="listing-add-photo">🖼️ Add photos (up to 4)</button>
+      <input type="file" id="listing-file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
+      <label>Title <input name="title" maxlength="100" autocomplete="off" /></label>
+      <div class="two-col">
+        <label>Price (GH₵) <input name="price" type="number" min="0" step="0.01" inputmode="decimal" /></label>
+        <label>Condition <select name="condition" id="listing-condition"></select></label>
+      </div>
+      <div class="two-col">
+        <label>Category <select name="category" id="listing-category"></select></label>
+        <label>Pickup location <input name="location" maxlength="120" placeholder="e.g. Akuafo Hall" autocomplete="off" /></label>
+      </div>
+      <label>Description <span class="optional">(optional)</span><textarea name="description" rows="3" maxlength="2000"></textarea></label>
+      <p class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn secondary" id="listing-cancel">Cancel</button>
+        <button type="submit" class="btn primary">Publish</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="listing-view" class="listing-view" aria-label="Listing">
+    <div class="lv-gallery">
+      <img id="lv-img" alt="" />
+      <div id="lv-thumbs" class="lv-thumbs"></div>
+    </div>
+    <div class="lv-info">
+      <button type="button" class="round-btn lv-close" id="lv-close" aria-label="Close">&times;</button>
+      <h3 id="lv-title"></h3>
+      <div id="lv-price" class="lv-price"></div>
+      <small id="lv-meta"></small>
+      <h4>Details</h4>
+      <dl id="lv-details" class="lv-details"></dl>
+      <p id="lv-desc" class="lv-desc"></p>
+      <h4>Seller</h4>
+      <div id="lv-seller" class="lv-seller"></div>
+      <div id="lv-actions" class="lv-actions"></div>
+    </div>
+  </dialog>
+
+  <dialog id="report-dialog">
+    <form id="report-form" novalidate>
+      <h3 id="report-title">Report</h3>
+      <p id="report-about" class="dialog-note"></p>
+      <fieldset class="report-reasons">
+        <legend>What's the problem?</legend>
+        <label><input type="radio" name="reason" value="spam" required /> Spam or scam</label>
+        <label><input type="radio" name="reason" value="harassment" /> Harassment or bullying</label>
+        <label><input type="radio" name="reason" value="hate" /> Hate speech</label>
+        <label><input type="radio" name="reason" value="violence" /> Violence or threats</label>
+        <label><input type="radio" name="reason" value="sexual" /> Sexual or inappropriate content</label>
+        <label><input type="radio" name="reason" value="impersonation" /> Pretending to be someone else</label>
+        <label><input type="radio" name="reason" value="other" /> Something else</label>
+      </fieldset>
+      <label>More details <span class="optional">(optional)</span>
+        <textarea name="details" rows="3" maxlength="1000"></textarea>
+      </label>
+      <label class="check-row"><input type="checkbox" name="alsoBlock" /> <span id="report-block-label">Also block this person</span></label>
+      <p class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn secondary" id="report-cancel">Cancel</button>
+        <button type="submit" class="btn danger-solid">Send report</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="blocked-dialog">
+    <h3>Blocked people</h3>
+    <p class="dialog-note">Blocked people can't message you, call you or send you friend requests, and you won't see their messages in rooms or groups. They aren't told that you blocked them.</p>
+    <ul id="blocked-list" class="blocked-list"></ul>
+    <div class="dialog-actions">
+      <button type="button" class="btn secondary" id="blocked-close">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="room-dialog">
+    <form id="room-form">
+      <h3>Create a public room</h3>
+      <p class="dialog-note">Everyone on TextUG can read and join public rooms. For a private chat, make a group instead.</p>
+      <label>Room name
+        <input id="room-name" maxlength="24" placeholder="e.g. study-group" autocomplete="off" />
+      </label>
+      <p class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn secondary" id="room-cancel">Cancel</button>
+        <button type="submit" class="btn primary">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="group-dialog" class="wide">
+    <form id="group-form" novalidate>
+      <h3 id="group-dialog-title">New group chat</h3>
+      <label id="group-name-field">Group name
+        <input id="group-name" maxlength="40" placeholder="e.g. Study squad" autocomplete="off" />
+      </label>
+      <div class="picker-head"><span>Add people</span><small id="group-picked-count"></small></div>
+      <input id="group-search" type="search" placeholder="Search people" autocomplete="off" />
+      <ul id="group-people" class="pick-list"></ul>
+      <p class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn secondary" id="group-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="group-submit">Create group</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="group-info" class="wide">
+    <div class="gi-head">
+      <span id="gi-avatar"></span>
+      <div class="gi-title"><h3 id="gi-name"></h3><small id="gi-count"></small></div>
+      <button type="button" id="gi-close" class="round-btn" aria-label="Close">&times;</button>
+    </div>
+    <form id="gi-rename" class="gi-rename">
+      <input id="gi-rename-input" maxlength="40" aria-label="Group name" />
+      <button type="submit" class="btn secondary small">Rename</button>
+    </form>
+    <div class="picker-head">
+      <span>Members</span>
+      <button type="button" id="gi-add" class="btn soft small">+ Add people</button>
+    </div>
+    <ul id="gi-members" class="pick-list"></ul>
+    <div class="dialog-actions">
+      <button type="button" id="gi-leave" class="btn danger">Leave group</button>
+    </div>
+  </dialog>
+
+  <dialog id="public-dialog">
+    <form id="public-form" novalidate>
+      <h3>Go public</h3>
+      <p class="dialog-note">Turn this anonymous session into a real account so you can sign in again later from anywhere.</p>
+      <label>Username
+        <input name="username" autocomplete="username" maxlength="20" />
+        <small>3–20 letters, numbers or underscores</small>
+      </label>
+      <label>Display name <span class="optional">(optional)</span>
+        <input name="displayName" id="public-display" maxlength="30" autocomplete="nickname" />
+      </label>
+      <label>Password
+        <input name="password" type="password" autocomplete="new-password" />
+        <small>At least 8 characters</small>
+      </label>
+      <label>Confirm password
+        <input name="confirm" type="password" autocomplete="new-password" />
+      </label>
+      <p class="dialog-warn">Heads up: messages you already sent anonymously will show your new name.</p>
+      <p class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn secondary" id="public-cancel">Stay anonymous</button>
+        <button type="submit" class="btn primary">Go public</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="story-create" class="story-create">
+    <form id="story-form" novalidate>
+      <h3>Create story</h3>
+      <p class="dialog-note">Everyone on TextUG can see it for 24 hours.</p>
+      <div class="tabs story-tabs" role="tablist">
+        <button type="button" role="tab" class="tab active" data-kind="text" aria-selected="true">Text</button>
+        <button type="button" role="tab" class="tab" data-kind="image" aria-selected="false">Photo</button>
+      </div>
+
+      <div id="story-text-pane">
+        <div id="story-text-preview" class="story-text-preview bg-indigo">
+          <textarea id="story-text" maxlength="300" placeholder="Start typing" aria-label="Story text"></textarea>
+        </div>
+        <div class="swatches" id="story-swatches" role="radiogroup" aria-label="Background"></div>
+      </div>
+
+      <div id="story-image-pane" hidden>
+        <button type="button" id="story-pick" class="story-pick">
+          <img id="story-image-preview" alt="" hidden />
+          <span id="story-pick-label">Choose a photo</span>
+        </button>
+        <input type="file" id="story-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+        <input id="story-caption" maxlength="200" placeholder="Add a caption (optional)" />
+      </div>
+
+      <p class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn secondary" id="story-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="story-submit">Share to story</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="story-viewer" class="story-viewer" aria-label="Story viewer">
+    <div class="sv-frame" id="sv-frame">
+      <div class="sv-bars" id="sv-bars"></div>
+      <header class="sv-head">
+        <span id="sv-avatar"></span>
+        <div class="sv-who"><strong id="sv-name"></strong><small id="sv-time"></small></div>
+        <button type="button" id="sv-views" class="sv-btn" hidden></button>
+        <button type="button" id="sv-delete" class="sv-btn" hidden aria-label="Delete story" title="Delete story">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h2v-8h-2zm3 0v8h2v-8h-2z"/></svg>
+        </button>
+        <button type="button" id="sv-close" class="sv-btn" aria-label="Close">&times;</button>
+      </header>
+      <div class="sv-content" id="sv-content"></div>
+      <div class="sv-viewers" id="sv-viewers" hidden></div>
+    </div>
+  </dialog>
+
+  <dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+    <img id="lightbox-img" alt="" />
+  </dialog>
+
+  <!-- ===== calls ===== -->
+  <dialog id="call-incoming" class="call-incoming" aria-label="Incoming call">
+    <div class="ci-body">
+      <span id="ci-avatar" class="ci-avatar"></span>
+      <strong id="ci-name"></strong>
+      <span id="ci-kind" class="ci-kind"></span>
+    </div>
+    <div class="ci-actions">
+      <button type="button" id="ci-decline" class="call-btn red" aria-label="Decline">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85a1 1 0 0 1-1.41-.01L.29 13.08a1 1 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67a1 1 0 0 1 0 1.41l-2.48 2.48a1 1 0 0 1-1.41.01 11.27 11.27 0 0 0-2.67-1.85.99.99 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+      </button>
+      <button type="button" id="ci-accept" class="call-btn green" aria-label="Accept">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <dialog id="call-ui" class="call-ui" aria-label="Call">
+    <div class="call-stage" id="call-stage">
+      <video id="call-remote" class="call-remote" autoplay playsinline></video>
+      <div class="call-info" id="call-info">
+        <span id="call-avatar"></span>
+        <strong id="call-name"></strong>
+        <span id="call-status" class="call-status"></span>
+      </div>
+      <video id="call-local" class="call-local" autoplay playsinline muted></video>
+      <div class="call-controls">
+        <button type="button" id="call-mute" class="call-btn" aria-label="Mute microphone" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3.5 3.5 0 0 1 3.5 3.5v6a3.5 3.5 0 0 1-7 0v-6A3.5 3.5 0 0 1 12 2zm-6.5 9.5a1 1 0 0 1 1 1 5.5 5.5 0 0 0 11 0 1 1 0 1 1 2 0 7.5 7.5 0 0 1-6.5 7.43V22a1 1 0 1 1-2 0v-2.07a7.5 7.5 0 0 1-6.5-7.43 1 1 0 0 1 1-1z"/></svg>
+        </button>
+        <button type="button" id="call-cam" class="call-btn" aria-label="Turn camera off" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11a2 2 0 0 1 2 2v1.5l4-2.5v10l-4-2.5V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>
+        </button>
+        <button type="button" id="call-hangup" class="call-btn red" aria-label="End call">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85a1 1 0 0 1-1.41-.01L.29 13.08a1 1 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67a1 1 0 0 1 0 1.41l-2.48 2.48a1 1 0 0 1-1.41.01 11.27 11.27 0 0 0-2.67-1.85.99.99 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===== group calls ===== -->
+  <dialog id="gcall-incoming" class="call-incoming" aria-label="Group call">
+    <div class="ci-body">
+      <span id="gci-avatar" class="ci-avatar"></span>
+      <strong id="gci-group"></strong>
+      <span id="gci-text" class="ci-kind"></span>
+    </div>
+    <div class="ci-actions">
+      <button type="button" id="gci-ignore" class="call-btn red" aria-label="Ignore">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg>
+      </button>
+      <button type="button" id="gci-join" class="call-btn green" aria-label="Join call">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11a2 2 0 0 1 2 2v1.5l4-2.5v10l-4-2.5V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <dialog id="gcall-ui" class="call-ui" aria-label="Group call">
+    <div class="gc-stage">
+      <header class="gc-top">
+        <strong id="gc-title"></strong>
+        <span id="gc-status" class="call-status"></span>
+      </header>
+      <div id="gc-grid" class="gc-grid"></div>
+      <div class="gc-controls">
+        <button type="button" id="gc-mute" class="call-btn" aria-label="Mute microphone" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3.5 3.5 0 0 1 3.5 3.5v6a3.5 3.5 0 0 1-7 0v-6A3.5 3.5 0 0 1 12 2zm-6.5 9.5a1 1 0 0 1 1 1 5.5 5.5 0 0 0 11 0 1 1 0 1 1 2 0 7.5 7.5 0 0 1-6.5 7.43V22a1 1 0 1 1-2 0v-2.07a7.5 7.5 0 0 1-6.5-7.43 1 1 0 0 1 1-1z"/></svg>
+        </button>
+        <button type="button" id="gc-cam" class="call-btn" aria-label="Turn camera off" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11a2 2 0 0 1 2 2v1.5l4-2.5v10l-4-2.5V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>
+        </button>
+        <button type="button" id="gc-leave" class="call-btn red" aria-label="Leave call">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85a1 1 0 0 1-1.41-.01L.29 13.08a1 1 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67a1 1 0 0 1 0 1.41l-2.48 2.48a1 1 0 0 1-1.41.01 11.27 11.27 0 0 0-2.67-1.85.99.99 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===== pop-up chat dock (bottom right) ===== -->
+  <div id="dock" class="dock" aria-label="Pop-up chats">
+    <div id="dock-windows" class="dock-windows"></div>
+    <div class="dock-rail">
+      <div id="dock-heads" class="dock-heads"></div>
+      <div class="dock-launcher-wrap">
+        <div id="dock-menu" class="dock-menu" hidden>
+          <div class="dock-menu-head"><strong>Chats</strong><small>Tap someone to chat</small></div>
+          <input id="dock-search" type="search" placeholder="Search people" autocomplete="off" aria-label="Search people" />
+          <ul id="dock-list" class="dock-list"></ul>
+        </div>
+        <button type="button" id="dock-launcher" class="dock-launcher" aria-label="Open pop-up chats" aria-expanded="false" title="Pop-up chats">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8l-4 3v-3H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm17 4h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-1v3l-4-3h-6a2 2 0 0 1-2-2h9a3 3 0 0 0 3-3V7z"/></svg>
+          <span id="dock-online" class="dock-online" hidden></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/emoji.js"></script>
+  <script src="/js/chat.js"></script>
+  <script src="/js/stories.js"></script>
+  <script src="/js/friends.js"></script>
+  <script src="/js/groups.js"></script>
+  <script src="/js/reactions.js"></script>
+  <script src="/js/messages.js"></script>
+  <script src="/js/replies.js"></script>
+  <script src="/js/safety.js"></script>
+  <script src="/js/notify.js"></script>
+  <script src="/js/anonmode.js"></script>
+  <script src="/js/feed.js"></script>
+  <script src="/js/market.js"></script>
+  <script src="/js/pages.js"></script>
+  <script src="/js/events.js"></script>
+  <script src="/js/calls.js"></script>
+  <script src="/js/groupcalls.js"></script>
+  <script src="/js/anoncall.js"></script>
+  <script src="/js/popups.js"></script>
+</body>
+</html>
