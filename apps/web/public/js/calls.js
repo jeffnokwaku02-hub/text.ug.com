@@ -137,6 +137,7 @@ function cleanupCall() {
   stopRing();
   if (!c) return;
   clearInterval(c.timer);
+  clearTimeout(c.ringTimer);
   c.local?.getTracks().forEach((t) => t.stop());
   try { c.pc?.close(); } catch {}
   $('call-remote').srcObject = null;
@@ -192,12 +193,17 @@ async function startCall(userId, kind) {
     activeCall.id = res.callId;
     setCallStatus('Ringing…');
     startRing('outgoing');
+    // nobody answered: tell the server, which ends the call and logs it as missed
+    const c = activeCall;
+    c.ringTimer = setTimeout(() => { if (activeCall === c && !c.accepted) socket.emit('call:timeout', c.id); }, 35 * 1000);
   });
 }
 
 socket.on('call:accepted', async ({ callId }) => {
   const c = activeCall;
   if (!c || c.id !== callId) return;
+  c.accepted = true;
+  clearTimeout(c.ringTimer);
   stopRing();
   setCallStatus('Connecting…');
   const pc = await createPeer();
@@ -238,12 +244,17 @@ socket.on('call:incoming', ({ callId, kind, from }) => {
   $('ci-kind').textContent = kind === 'video' ? 'Incoming video call…' : 'Incoming audio call…';
   if (!incomingUi.open) incomingUi.showModal();
   startRing('incoming');
+  // stop ringing if the caller's tab vanished without hanging up
+  clearTimeout(incomingTimer);
+  incomingTimer = setTimeout(() => { if (incomingCall?.id === callId) closeIncoming(); }, 40 * 1000);
   if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
     try { new Notification(`${from.displayName} is calling you`, { body: kind === 'video' ? 'Video call' : 'Audio call' }); } catch {}
   }
 });
 
+let incomingTimer = null;
 function closeIncoming() {
+  clearTimeout(incomingTimer);
   incomingCall = null;
   stopRing();
   if (incomingUi.open) incomingUi.close();

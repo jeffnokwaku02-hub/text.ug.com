@@ -1,0 +1,9 @@
+node_modules/
+# local database and uploads (apps/web/data when running `npm run dev`)
+data/
+.env
+.env*.local
+.vercel
+*.db
+*.db-wal
+*.db-shm

@@ -1,0 +1,17 @@
+{
+  "name": "@textug/web",
+  "version": "2.0.0",
+  "private": true,
+  "description": "TextUG website: static pages in public/, one Vercel function in api/ that runs @textug/core.",
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env dev.js"
+  },
+  "dependencies": {
+    "@textug/core": "*",
+    "express": "^4.21.2"
+  }
+}

@@ -31,7 +31,9 @@ const canSave = 'PasswordCredential' in window && !!navigator.credentials;
 
 async function savePassword(username, password, name) {
   if (!canSave || !username || !password) return;
-  try { await navigator.credentials.store(new PasswordCredential({ id: username, password, name: name || username })); } catch {}
+  // never let the browser's "save password?" step hold up logging in
+  const store = navigator.credentials.store(new PasswordCredential({ id: username, password, name: name || username })).catch(() => {});
+  await Promise.race([store, new Promise((resolve) => setTimeout(resolve, 2000))]);
 }
 
 async function signInWithSavedPassword() {

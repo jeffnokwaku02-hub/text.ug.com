@@ -554,6 +554,30 @@ socket.on('people', (people) => {
   renderHeader();
 });
 
+// Online status comes from the realtime service: who has a tab open right now.
+function setOnline(userId, online) {
+  const p = state.people.get(userId);
+  if (!p || p.online === online) return false;
+  state.people.set(userId, { ...p, online, lastSeen: online ? null : Date.now() });
+  return true;
+}
+socket.on('presence', ({ userId, online }) => {
+  if (setOnline(userId, online)) { renderLists(); renderHeader(); }
+});
+socket.on('presence:sync', (onlineIds) => {
+  if (!state.me) return;
+  const ids = new Set(onlineIds);
+  ids.add(state.me.id);
+  let changed = false;
+  for (const id of state.people.keys()) changed = setOnline(id, ids.has(id)) || changed;
+  if (changed) { renderLists(); renderHeader(); }
+});
+// Someone opened TextUG (an anonymous identity may be new to your list).
+socket.on('person', (p) => {
+  state.people.set(p.id, { ...state.people.get(p.id), ...p });
+  renderLists();
+});
+
 socket.on('me', (me) => {
   state.me = me;
   renderMe();
@@ -694,8 +718,27 @@ $('composer').addEventListener('submit', async (e) => {
   input.focus();
 });
 
+// The server accepts files up to 4 MB, so big photos are resized in the browser first.
+const UPLOAD_LIMIT = 4 * 1024 * 1024;
+async function shrinkImage(blob) {
+  if (blob.size <= UPLOAD_LIMIT - 64 * 1024 || !/^image\/(jpeg|png|webp)$/.test(blob.type)) return blob;
+  const img = await createImageBitmap(blob);
+  let side = Math.min(2560, Math.max(img.width, img.height));
+  for (let quality = 0.86; ; quality -= 0.08) {
+    const scale = side / Math.max(img.width, img.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    const out = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', Math.max(quality, 0.5)));
+    if (out && (out.size < UPLOAD_LIMIT - 64 * 1024 || side < 800)) return out;
+    side = Math.round(side * 0.8);
+  }
+}
+
 // Uploads an image or voice note and returns its server file name.
-async function uploadFile(blob) {
+async function uploadFile(file) {
+  const blob = await shrinkImage(file);
   const res = await fetch('/api/upload', {
     method: 'POST',
     headers: { 'Content-Type': blob.type || 'application/octet-stream' },

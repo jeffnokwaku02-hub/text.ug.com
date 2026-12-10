@@ -1,0 +1,12 @@
+{
+  // GitHub Codespaces: runs TextUG for testing with a local database (no accounts needed).
+  // Open the repo on GitHub, click Code -> Codespaces -> Create codespace, and it starts on port 3000.
+  "name": "TextUG",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "npm install",
+  "postAttachCommand": "npm run dev",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "TextUG", "onAutoForward": "openBrowser" }
+  }
+}
