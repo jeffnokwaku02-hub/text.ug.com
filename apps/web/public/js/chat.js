@@ -146,7 +146,7 @@ function renderMe() {
         avatar(me, 'lg'), cameraBadge),
       el('div', { class: 'menu-who' },
         el('strong', {}, me.displayName),
-        el('small', {}, me.isPersona ? `🕶️ Anonymous mode · only you know it’s @${me.account.username}`
+        el('small', {}, me.isPersona ? `Anonymous mode · only you know it’s @${me.account.username}`
           : me.isAnon ? 'Anonymous session' : `@${me.username}`)
       )
     ),
@@ -203,7 +203,7 @@ function renderLists() {
     ...groups.map((g) => {
       const live = state.groupCalls.get(g.id);
       return convRow({ type: 'group', id: g.id }, g.name,
-        live ? `📹 Call in progress · ${live.userIds.length} in call` : `${g.members.length} members`);
+        live ? `Call in progress · ${live.userIds.length} in call` : `${g.members.length} members`);
     }),
     groups.length ? null : el('li', { class: 'empty' },
       f ? 'No groups found' : el('button', { type: 'button', class: 'link-btn', onclick: () => call('openGroupDialog') }, 'Create your first group chat'))
@@ -333,6 +333,17 @@ const scrollToBottom = () => { const m = $('messages'); m.scrollTop = m.scrollHe
 let stickToBottom = true;
 $('messages').addEventListener('scroll', () => { stickToBottom = isNearBottom(); });
 
+// Touch screens have no hover, so tapping a message shows its React / Reply / More buttons
+// (style.css hides them until then). Tapping elsewhere hides them again.
+const noHover = matchMedia('(hover: none)');
+$('messages').addEventListener('click', (e) => {
+  if (!noHover.matches) return;
+  if (e.target.closest('a, button, img, video, audio, input, textarea')) return;
+  const msg = e.target.closest('.bubble-row') ? e.target.closest('.msg') : null;
+  for (const open of $('messages').querySelectorAll('.msg.show-actions')) if (open !== msg) open.classList.remove('show-actions');
+  if (msg) msg.classList.toggle('show-actions');
+});
+
 function messageNode(m, prev, convType = state.active?.type) {
   const mine = m.senderId === state.me.id;
   const sameDay = prev && new Date(prev.createdAt).toDateString() === new Date(m.createdAt).toDateString();
@@ -385,7 +396,7 @@ function isJumboEmoji(text) {
 function bubbleNode(m) {
   if (m.deleted) {
     return el('div', { class: 'bubble deleted', title: new Date(m.createdAt).toLocaleString() },
-      m.senderId === state.me.id ? '🚫 You deleted this message' : '🚫 This message was deleted');
+      m.senderId === state.me.id ? 'You deleted this message' : 'This message was deleted');
   }
   const jumbo = !m.image && !m.audio && isJumboEmoji(m.body);
   const cls = ['bubble', m.image ? 'has-image' : '', m.image && !m.body ? 'image-only' : '', m.audio ? 'voice' : '', jumbo ? 'jumbo' : '']

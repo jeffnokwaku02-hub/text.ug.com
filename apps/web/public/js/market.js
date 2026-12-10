@@ -37,7 +37,7 @@ function renderMarket() {
       el('small', { class: 'lc-place' }, l.location))),
     list.length ? null : el('div', { class: 'friends-empty' }, !market.loaded ? 'Loading…'
       : market.tab === 'mine' ? 'You haven’t listed anything yet. Click “Create new listing” to sell something.'
-        : 'Nothing here yet. Be the first to list something!')
+        : 'No listings yet.')
   );
 }
 
@@ -80,7 +80,7 @@ function openListing(l) {
       }),
     ]
     : [
-      act('💬 Message seller', 'primary', () => {
+      act([icon('message'), 'Message seller'], 'primary', () => {
         listingView.close();
         openConv({ type: 'dm', id: l.seller.id });
         const input = $('input');
@@ -88,7 +88,7 @@ function openListing(l) {
         input.dispatchEvent(new Event('input'));
         input.focus();
       }),
-      act('🚩 Report', 'secondary', () => { listingView.close(); openReport(l.seller.id); }),
+      act([icon('flag'), 'Report'], 'secondary', () => { listingView.close(); openReport(l.seller.id); }),
     ]));
   listingView.showModal();
 }

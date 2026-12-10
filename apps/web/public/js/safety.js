@@ -62,10 +62,10 @@ function openHeadMenu(userId, anchor) {
   const item = (label, onclick, cls = '') =>
     el('button', { type: 'button', role: 'menuitem', class: `msg-menu-item ${cls}`, onclick: () => { closeHeadMenu(); onclick(); } }, label);
   headMenu.replaceChildren(
-    item(`🚩 Report ${name}`, () => openReport(userId)),
+    item([icon('flag'), `Report ${name}`], () => openReport(userId)),
     isBlocked(userId)
-      ? item(`✅ Unblock ${name}`, () => unblock(userId, name))
-      : item(`🚫 Block ${name}`, () => confirmBlock(userId, name), 'danger')
+      ? item([icon('checkCircle'), `Unblock ${name}`], () => unblock(userId, name))
+      : item([icon('block'), `Block ${name}`], () => confirmBlock(userId, name), 'danger')
   );
   headMenu.hidden = false;
   const r = anchor.getBoundingClientRect();
@@ -104,7 +104,7 @@ function openReport(userId, message = null, nameHint = null) {
   reportForm.reset();
   reportForm.querySelector('.error').textContent = '';
   $('report-title').textContent = message ? 'Report message' : `Report ${name}`;
-  const snippet = message ? (message.body || (message.image ? '📷 Photo' : message.audio ? '🎤 Voice note' : '')) : '';
+  const snippet = message ? (message.body || (message.image ? 'Photo' : message.audio ? 'Voice note' : '')) : '';
   $('report-about').textContent = message
     ? `From ${name}: “${snippet.length > 120 ? `${snippet.slice(0, 120)}…` : snippet}”`
     : 'Your report is private. The person won’t know who reported them.';
@@ -140,7 +140,7 @@ const blockedDialog = $('blocked-dialog');
 function blockedMenuItem() {
   const n = state.blocks.size;
   return el('button', { type: 'button', class: 'menu-item', role: 'menuitem', onclick: () => { closeMenu(); openBlockedDialog(); } },
-    el('span', { class: 'menu-icon' }, '🚫'),
+    el('span', { class: 'menu-icon' }, icon('block')),
     el('span', {}, n ? `Blocked people (${n})` : 'Blocked people'));
 }
 

@@ -149,8 +149,8 @@ class Feed {
   renderMore() {
     this.moreEl.replaceChildren(
       this.loading ? el('div', { class: 'feed-loading' }, el('span', { class: 'spinner' }), 'Loading posts…')
-        : !this.hasMore ? el('div', { class: 'feed-end' }, this.ids.length ? 'You’re all caught up ✨'
-          : this.query.userId || this.query.pageId ? 'No posts yet.' : 'No posts yet. Be the first to share something!')
+        : !this.hasMore ? el('div', { class: 'feed-end' }, this.ids.length ? 'You’re all caught up'
+          : this.query.userId || this.query.pageId ? 'No posts yet.' : 'No posts yet.')
           : null
     );
   }
@@ -181,13 +181,13 @@ function postAuthorLine(post) {
   if (post.page) {
     return el('div', { class: 'post-who' },
       el('button', { type: 'button', class: 'post-name', onclick: () => call('openPage', post.page.id) }, post.page.name),
-      el('small', {}, timeAgo(post.createdAt), ' · 🚩 Page'));
+      el('small', {}, timeAgo(post.createdAt), ' · Page'));
   }
   return el('div', { class: 'post-who' },
     el('span', {},
       el('button', { type: 'button', class: 'post-name', onclick: () => openProfile(post.author.id) }, post.author.displayName),
       post.isShare ? el('span', { class: 'post-did' }, ' shared a post') : null),
-    el('small', { title: new Date(post.createdAt).toLocaleString() }, timeAgo(post.createdAt), ' · 🌍'));
+    el('small', { title: new Date(post.createdAt).toLocaleString() }, timeAgo(post.createdAt), ' · ', icon('globe', 'post-vis')));
 }
 
 function postAvatar(post) {
@@ -247,7 +247,7 @@ function renderStats(card, post) {
     : '';
   stats.hidden = !post.likes && !post.comments && !post.shares;
   stats.replaceChildren(
-    post.likes ? el('span', { class: 'ps-likes', title: (post.likers || []).join('\n') }, el('span', { class: 'ps-like-badge' }, '👍'), likeText) : el('span'),
+    post.likes ? el('span', { class: 'ps-likes', title: (post.likers || []).join('\n') }, el('span', { class: 'ps-like-badge' }, icon('like')), likeText) : el('span'),
     el('span', { class: 'ps-right' },
       post.comments ? el('button', { type: 'button', class: 'ps-link', onclick: () => loadAllComments(post.id) }, `${post.comments} comment${post.comments > 1 ? 's' : ''}`) : null,
       post.shares ? el('span', {}, `${post.shares} share${post.shares > 1 ? 's' : ''}`) : null)
@@ -305,7 +305,7 @@ function renderComments(card, post) {
       : null,
     ...list.map((c) => commentNode(c, post)),
     el('div', { class: 'cmt-new' }, avatar(state.me, 'sm'), el('div', { class: 'cmt-input' }, field,
-      el('button', { type: 'button', class: 'cmt-send', 'aria-label': 'Post comment', onclick: send }, '➤')))
+      el('button', { type: 'button', class: 'cmt-send', 'aria-label': 'Post comment', onclick: send }, icon('send'))))
   );
   if (focused) field.focus();
 }
@@ -355,13 +355,13 @@ function openPostMenu(post, anchor) {
   const item = (label, fn, cls = '') => el('button', { type: 'button', role: 'menuitem', class: `msg-menu-item ${cls}`,
     onclick: () => { postMenu.hidden = true; fn(); } }, label);
   postMenu.replaceChildren(
-    mine ? item('🗑 Delete post', async () => {
+    mine ? item([icon('trash'), 'Delete post'], async () => {
       if (!confirm('Delete this post? This can’t be undone.')) return;
       failed(await emitAsync('post:delete', post.id));
     }, 'danger') : null,
-    !mine ? item(`🚩 Report ${post.author.displayName}`, () => openReport(post.author.id)) : null,
-    !mine && !post.page ? item(`💬 Message ${post.author.displayName}`, () => openConv({ type: 'dm', id: post.author.id })) : null,
-    item('🔗 Copy text', () => navigator.clipboard?.writeText(post.body || '').then(() => toast('Copied.'), () => toast('Couldn’t copy.')))
+    !mine ? item([icon('flag'), `Report ${post.author.displayName}`], () => openReport(post.author.id)) : null,
+    !mine && !post.page ? item([icon('message'), `Message ${post.author.displayName}`], () => openConv({ type: 'dm', id: post.author.id })) : null,
+    item([icon('copy'), 'Copy text'], () => navigator.clipboard?.writeText(post.body || '').then(() => toast('Copied.'), () => toast('Couldn’t copy.')))
   );
   postMenu.hidden = false;
   const r = anchor.getBoundingClientRect();
@@ -407,7 +407,7 @@ function openComposer({ photo = false, feeling = false, pageId = null } = {}) {
   const myPages = (state.pages || []).filter((p) => p.ownerId === state.me.id);
   $('post-as').replaceChildren(
     el('option', { value: '' }, `${state.me.displayName} (you)`),
-    ...myPages.map((p) => el('option', { value: String(p.id) }, `🚩 ${p.name}`)));
+    ...myPages.map((p) => el('option', { value: String(p.id) }, p.name)));
   $('post-as').value = pageId ? String(pageId) : '';
   $('post-as').hidden = !myPages.length;
   updatePostAs();
@@ -520,29 +520,29 @@ function renderShortcuts() {
   if (!state.me) return;
   const row = (icon, label, onclick, extra = null) => el('li', {},
     el('button', { type: 'button', class: 'shortcut', onclick }, icon, el('span', { class: 'shortcut-label' }, label), extra));
-  const emoji = (e, cls) => el('span', { class: `sc-icon ${cls}` }, e);
+  const sc = (name) => el('span', { class: 'sc-icon' }, ICON_PATHS[name] ? icon(name) : name);
   const incoming = [...state.friends.values()].filter((s) => s === 'incoming').length;
   const unread = [...state.unread.values()].reduce((a, b) => a + b, 0);
   const groupChats = () => { setView('chats'); document.querySelector('#group-list')?.scrollIntoView({ block: 'start' }); };
   $('home-shortcuts').replaceChildren(
     row(avatar(state.me), state.me.displayName, () => openProfile(state.me.id)),
-    row(emoji('👥', 'blue'), 'Friends', () => setView('friends'), incoming ? el('span', { class: 'badge' }, String(incoming)) : null),
-    row(emoji('💬', 'purple'), 'Chats', () => setView('chats'), unread ? el('span', { class: 'badge' }, unread > 99 ? '99+' : String(unread)) : null),
-    row(emoji('👪', 'teal'), 'Groups', groupChats),
-    row(emoji('#', 'gray'), 'Rooms', () => { setView('chats'); document.querySelector('#room-list')?.scrollIntoView({ block: 'start' }); }),
-    row(emoji('📖', 'orange'), 'Stories', () => setView('stories')),
-    row(emoji('🏪', 'cyan'), 'Marketplace', () => setView('market')),
-    row(emoji('🚩', 'red'), 'Pages', () => setView('pages')),
-    row(emoji('📅', 'pink'), 'Events', () => setView('events'))
+    row(sc('friends'), 'Friends', () => setView('friends'), incoming ? el('span', { class: 'badge' }, String(incoming)) : null),
+    row(sc('chats'), 'Chats', () => setView('chats'), unread ? el('span', { class: 'badge' }, unread > 99 ? '99+' : String(unread)) : null),
+    row(sc('groups'), 'Groups', groupChats),
+    row(sc('#'), 'Rooms', () => { setView('chats'); document.querySelector('#room-list')?.scrollIntoView({ block: 'start' }); }),
+    row(sc('stories'), 'Stories', () => setView('stories')),
+    row(sc('store'), 'Marketplace', () => setView('market')),
+    row(sc('flag'), 'Pages', () => setView('pages')),
+    row(sc('event'), 'Events', () => setView('events'))
   );
   // phones: the same shortcuts as a scrollable row of chips above the feed
   const chip = (label, fn) => el('button', { type: 'button', class: 'home-chip', onclick: fn }, label);
   $('home-chips').replaceChildren(
-    chip('👤 Your posts', () => openProfile(state.me.id)),
-    chip('🚩 Pages', () => setView('pages')),
-    chip('📅 Events', () => setView('events')),
-    chip('👪 Groups', groupChats),
-    chip('📖 Stories', () => setView('stories')));
+    chip([icon('person'), 'Your posts'], () => openProfile(state.me.id)),
+    chip([icon('flag'), 'Pages'], () => setView('pages')),
+    chip([icon('event'), 'Events'], () => setView('events')),
+    chip([icon('groups'), 'Groups'], groupChats),
+    chip([icon('stories'), 'Stories'], () => setView('stories')));
 }
 
 function renderComposerCard() {
@@ -582,12 +582,12 @@ function renderProfileHead(userId) {
         renderProfileHead(userId);
       } }, rel === 'incoming' ? 'Confirm request' : rel === 'outgoing' ? 'Cancel request' : '+ Add friend')
       : null,
-    rel === 'friends' ? el('span', { class: 'btn secondary small static' }, '✓ Friends') : null,
-    el('button', { type: 'button', class: 'btn secondary small', onclick: () => openConv({ type: 'dm', id: userId }) }, '💬 Message'),
+    rel === 'friends' ? el('span', { class: 'btn secondary small static' }, [icon('check'), 'Friends']) : null,
+    el('button', { type: 'button', class: 'btn secondary small', onclick: () => openConv({ type: 'dm', id: userId }) }, [icon('message'), 'Message']),
   ];
   $('feed-head').replaceChildren(
     el('div', { class: 'profile-head' },
-      el('button', { type: 'button', class: 'link-btn back-link', onclick: () => openProfile(null) }, '← Back to feed'),
+      el('button', { type: 'button', class: 'link-btn back-link', onclick: () => openProfile(null) }, [icon('back'), 'Back to feed']),
       el('div', { class: 'profile-main' },
         avatar(p, 'xl'),
         el('div', { class: 'profile-text' },

@@ -16,7 +16,7 @@ async function loadPages() {
 }
 
 function followButton(page, after) {
-  if (page.ownerId === state.me.id) return el('span', { class: 'btn secondary small static' }, '★ Your page');
+  if (page.ownerId === state.me.id) return el('span', { class: 'btn secondary small static' }, [icon('star'), 'Your page']);
   return el('button', { type: 'button', class: `btn small ${page.following ? 'secondary' : 'primary'}`, onclick: async (e) => {
     e.stopPropagation();
     e.currentTarget.disabled = true;
@@ -24,7 +24,7 @@ function followButton(page, after) {
     if (failed(res)) { e.currentTarget.disabled = false; return; }
     Object.assign(page, res.page);
     after?.();
-  } }, page.following ? '✓ Following' : '+ Follow');
+  } }, page.following ? [icon('check'), 'Following'] : [icon('add'), 'Follow']);
 }
 
 function renderPages() {
@@ -34,7 +34,7 @@ function renderPages() {
     : pagesUi.tab === 'mine' ? p.ownerId === state.me.id : true));
   const titles = { discover: 'Discover Pages', following: 'Pages you follow', mine: 'Your Pages' };
   const empties = {
-    discover: 'No Pages yet. Create one for your club, department or hall!',
+    discover: 'No Pages yet. Create one for your club, department or hall.',
     following: 'You aren’t following any Pages yet.',
     mine: 'You haven’t created a Page yet.',
   };
@@ -71,7 +71,7 @@ async function renderPageProfile() {
   const more = el('div', { class: 'feed-more' });
   $('pages-body').replaceChildren(
     el('div', { class: 'page-profile' },
-      el('button', { type: 'button', class: 'link-btn back-link', onclick: () => { pagesUi.openId = null; renderPages(); } }, '← All Pages'),
+      el('button', { type: 'button', class: 'link-btn back-link', onclick: () => { pagesUi.openId = null; renderPages(); } }, [icon('back'), 'All Pages']),
       el('div', { class: 'page-cover', style: `background:linear-gradient(135deg, ${colorFor(page.id + 5)}, ${colorFor(page.id + 6)})` }),
       el('div', { class: 'page-id' },
         pageAvatar(page, 'xl'),
@@ -79,7 +79,7 @@ async function renderPageProfile() {
           el('h2', {}, page.name),
           el('small', {}, `${page.category} · ${page.followers} follower${page.followers === 1 ? '' : 's'}`)),
         el('div', { class: 'page-id-actions' },
-          mine ? el('button', { type: 'button', class: 'btn primary small', onclick: () => openComposer({ pageId: page.id }) }, '✏️ Create post') : null,
+          mine ? el('button', { type: 'button', class: 'btn primary small', onclick: () => openComposer({ pageId: page.id }) }, [icon('edit'), 'Create post']) : null,
           followButton(page, renderPageProfile),
           mine ? el('button', { type: 'button', class: 'btn danger small', onclick: async () => {
             if (!confirm(`Delete the Page “${page.name}” and all its posts? This can’t be undone.`)) return;
@@ -122,7 +122,7 @@ pageForm.addEventListener('submit', async (e) => {
   pageDialog.close();
   state.pages.unshift(res.page);
   openPage(res.page.id);
-  toast('Your Page is ready. Post something to get it started!');
+  toast('Page created.');
 });
 
 // ---------- live updates ----------

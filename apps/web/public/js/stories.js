@@ -83,7 +83,7 @@ function renderStoryCards() {
 
   $('story-cards').replaceChildren(
     ...cards,
-    groups.length ? null : el('p', { class: 'stories-empty' }, 'No stories yet. Be the first to share one!')
+    groups.length ? null : el('p', { class: 'stories-empty' }, 'No stories yet.')
   );
 }
 
@@ -137,11 +137,11 @@ function showStory() {
   $('sv-views').hidden = !mine;
 
   if (mine) {
-    $('sv-views').textContent = '👁 …';
+    $('sv-views').replaceChildren(icon('eye'), ' …');
     socket.emit('storyViewers', st.id, (res) => {
       if (currentStory() !== st || !res?.viewers) return;
       st.viewers = res.viewers;
-      $('sv-views').textContent = `👁 ${res.viewers.length}`;
+      $('sv-views').replaceChildren(icon('eye'), ` ${res.viewers.length}`);
     });
   }
 

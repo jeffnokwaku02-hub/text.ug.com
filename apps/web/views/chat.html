@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
   <title>TextUG</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/css/style.css" />
@@ -53,7 +53,7 @@
 
     <div class="tb-right">
       <span id="conn-status" class="conn-status" hidden>Reconnecting…</span>
-      <button type="button" id="anon-chip" class="anon-chip" hidden title="You're in anonymous mode">🕶️ <span>Anonymous</span></button>
+      <button type="button" id="anon-chip" class="anon-chip" hidden title="You're in anonymous mode"><span data-icon="incognito"></span><span>Anonymous</span></button>
       <button type="button" id="profile-btn" class="tb-profile" aria-haspopup="menu" aria-expanded="false" aria-label="Your profile"></button>
       <div id="profile-menu" class="menu" role="menu" hidden></div>
       <input type="file" id="avatar-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
@@ -77,9 +77,9 @@
             <button type="button" class="composer-open" id="composer-open">Share an update with campus…</button>
           </div>
           <div class="composer-actions">
-            <button type="button" class="composer-act" data-composer="photo"><span class="ca-icon photo">🖼️</span> Photo</button>
-            <button type="button" class="composer-act" data-composer="feeling"><span class="ca-icon feeling">😊</span> Feeling</button>
-            <button type="button" class="composer-act" data-composer="event"><span class="ca-icon event">📅</span> Event</button>
+            <button type="button" class="composer-act" data-composer="photo"><span class="ca-icon photo" data-icon="photo"></span> Photo</button>
+            <button type="button" class="composer-act" data-composer="feeling"><span class="ca-icon feeling" data-icon="mood"></span> Feeling</button>
+            <button type="button" class="composer-act" data-composer="event"><span class="ca-icon event" data-icon="event"></span> Event</button>
           </div>
         </div>
         <div id="feed" class="feed"></div>
@@ -100,8 +100,8 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.41-5.4-5.39A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>
           <input id="market-search" type="search" placeholder="Search Marketplace" autocomplete="off" aria-label="Search Marketplace" />
         </label>
-        <button type="button" class="side-item active" data-mtab="all"><span class="side-icon">🏪</span> Browse all</button>
-        <button type="button" class="side-item" data-mtab="mine"><span class="side-icon">🏷️</span> Your listings</button>
+        <button type="button" class="side-item active" data-mtab="all"><span class="side-icon"><span data-icon="store"></span></span> Browse all</button>
+        <button type="button" class="side-item" data-mtab="mine"><span class="side-icon"><span data-icon="tag"></span></span> Your listings</button>
         <button type="button" class="btn soft side-cta" id="listing-new">+ Create new listing</button>
         <h2 class="side-sub">Categories</h2>
         <div id="market-cats" class="side-cats"></div>
@@ -116,9 +116,9 @@
     <section class="view view-pages" id="view-pages" hidden>
       <aside class="side-panel">
         <h1>Pages</h1>
-        <button type="button" class="side-item active" data-ptab="discover"><span class="side-icon">🧭</span> Discover</button>
-        <button type="button" class="side-item" data-ptab="following"><span class="side-icon">⭐</span> Following</button>
-        <button type="button" class="side-item" data-ptab="mine"><span class="side-icon">🚩</span> Your pages</button>
+        <button type="button" class="side-item active" data-ptab="discover"><span class="side-icon"><span data-icon="explore"></span></span> Discover</button>
+        <button type="button" class="side-item" data-ptab="following"><span class="side-icon"><span data-icon="star"></span></span> Following</button>
+        <button type="button" class="side-item" data-ptab="mine"><span class="side-icon"><span data-icon="flag"></span></span> Your pages</button>
         <button type="button" class="btn soft side-cta" id="page-new">+ Create new page</button>
       </aside>
       <main class="side-main">
@@ -130,9 +130,9 @@
     <section class="view view-events" id="view-events" hidden>
       <aside class="side-panel">
         <h1>Events</h1>
-        <button type="button" class="side-item active" data-etab="upcoming"><span class="side-icon">📅</span> Upcoming</button>
-        <button type="button" class="side-item" data-etab="going"><span class="side-icon">✅</span> Going</button>
-        <button type="button" class="side-item" data-etab="mine"><span class="side-icon">🎤</span> Your events</button>
+        <button type="button" class="side-item active" data-etab="upcoming"><span class="side-icon"><span data-icon="event"></span></span> Upcoming</button>
+        <button type="button" class="side-item" data-etab="going"><span class="side-icon"><span data-icon="checkCircle"></span></span> Going</button>
+        <button type="button" class="side-item" data-etab="mine"><span class="side-icon"><span data-icon="person"></span></span> Your events</button>
         <button type="button" class="btn soft side-cta" id="event-new">+ Create new event</button>
       </aside>
       <main class="side-main">
@@ -155,7 +155,7 @@
         </header>
 
         <div id="notify-banner" class="notify-banner" hidden>
-          <span>🔔 Get notified when new messages arrive.</span>
+          <span>Get notified when new messages arrive.</span>
           <button type="button" id="notify-enable" class="btn primary small">Turn on</button>
           <button type="button" id="notify-dismiss" class="icon-btn" aria-label="Dismiss">&times;</button>
         </div>
@@ -315,13 +315,13 @@
     <!-- ===== Anon Call: random calls between people in anonymous mode ===== -->
     <section class="view view-anoncall" id="view-anoncall" hidden>
       <div class="rc-lobby" id="rc-lobby">
-        <span class="rc-mask" aria-hidden="true">🕶️</span>
+        <span class="rc-mask" aria-hidden="true"><span data-icon="incognito"></span></span>
         <h1>Anon Call</h1>
         <p class="rc-lead">Talk to a random person on TextUG. Neither of you sees the other’s real name. You both only see your anonymous names.</p>
         <div id="rc-gate"></div>
         <div class="rc-start" id="rc-start">
-          <button type="button" class="btn primary rc-go" data-kind="audio">🎙️ Audio call</button>
-          <button type="button" class="btn anon-gold rc-go" data-kind="video">📹 Video call</button>
+          <button type="button" class="btn primary rc-go" data-kind="audio"><span data-icon="mic"></span> Audio call</button>
+          <button type="button" class="btn anon-gold rc-go" data-kind="video"><span data-icon="videocam"></span> Video call</button>
         </div>
         <p class="rc-count" id="rc-count"></p>
         <ul class="rc-rules">
@@ -346,8 +346,8 @@
           <button type="button" id="rc-cam" class="call-btn" aria-label="Turn camera off" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11a2 2 0 0 1 2 2v1.5l4-2.5v10l-4-2.5V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>
           </button>
-          <button type="button" id="rc-report" class="call-btn" aria-label="Report and skip" title="Report and skip">🚩</button>
-          <button type="button" id="rc-next" class="call-btn rc-next" aria-label="Next person">Next ⏭</button>
+          <button type="button" id="rc-report" class="call-btn" aria-label="Report and skip" title="Report and skip"><span data-icon="flag"></span></button>
+          <button type="button" id="rc-next" class="call-btn rc-next" aria-label="Next person">Next <span data-icon="skipNext"></span></button>
           <button type="button" id="rc-stop" class="call-btn red" aria-label="Stop Anon Call" title="Stop">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.120-2.66 1.85a1 1 0 0 1-1.41-.01L.29 13.08a1 1 0 0 1 0-1.41C3.34 8.780 7.46 7 12 7s8.66 1.78 11.71 4.67a1 1 0 0 1 0 1.41l-2.48 2.48a1 1 0 0 1-1.41.01 11.27 11.27 0 0 0-2.67-1.85.99.99 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
           </button>
@@ -360,16 +360,16 @@
 
   <dialog id="anon-dialog" class="anon-dialog">
     <div class="anon-hero">
-      <span class="anon-mask" aria-hidden="true">🕶️</span>
+      <span class="anon-mask" aria-hidden="true"><span data-icon="incognito"></span></span>
       <h3>Anonymous mode</h3>
       <p>Chat under a random name like <strong>“Swift Otter #4821”</strong>. Nobody can see your real name, photo or username while it’s on, and your anonymous messages are never linked to your account.</p>
     </div>
     <div id="anon-status" class="anon-status"></div>
     <ul class="anon-facts">
-      <li>✅ <strong>Free for 7 days</strong> from the first time you turn it on</li>
-      <li>💳 Then <strong>GH₵ 10 for 30 days</strong>, paid with Mobile Money or card through Paystack</li>
-      <li>🔁 Switch back to your real account any time</li>
-      <li>📝 Posting, Pages, Events, Marketplace and friends use your real account</li>
+      <li><span data-icon="check"></span><span><strong>Free for 7 days</strong> from the first time you turn it on</span></li>
+      <li><span data-icon="card"></span><span>Then <strong>GH₵ 10 for 30 days</strong>, paid with Mobile Money or card through Paystack</span></li>
+      <li><span data-icon="swap"></span><span>Switch back to your real account any time</span></li>
+      <li><span data-icon="person"></span><span>Posting, Pages, Events, Marketplace and friends use your real account</span></li>
     </ul>
     <form id="anon-pay-form" class="anon-pay" novalidate hidden>
       <label>Email for your receipt
@@ -396,8 +396,8 @@
       <div id="post-photos" class="photo-picks"></div>
       <div class="post-add">
         <span>Add photos or a feeling</span>
-        <button type="button" class="icon-btn" id="post-add-photo" title="Photos" aria-label="Add photos">🖼️</button>
-        <button type="button" class="icon-btn" id="post-add-feeling" title="Feeling" aria-label="Add a feeling">😊</button>
+        <button type="button" class="icon-btn" id="post-add-photo" title="Photos" aria-label="Add photos"><span data-icon="photo"></span></button>
+        <button type="button" class="icon-btn" id="post-add-feeling" title="Feeling" aria-label="Add a feeling"><span data-icon="mood"></span></button>
         <input type="file" id="post-file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
       </div>
       <p class="error" role="alert"></p>
@@ -441,7 +441,7 @@
       <h3>Create an event</h3>
       <button type="button" class="cover-pick" id="event-cover">
         <img id="event-cover-img" alt="" hidden />
-        <span id="event-cover-label">🖼️ Add a cover photo (optional)</span>
+        <span id="event-cover-label">Add a cover photo (optional)</span>
       </button>
       <input type="file" id="event-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
       <label>Event name <input name="title" maxlength="100" autocomplete="off" /></label>
@@ -464,7 +464,7 @@
       <h3>New listing</h3>
       <div id="listing-photos" class="photo-picks">
       </div>
-      <button type="button" class="btn secondary small" id="listing-add-photo">🖼️ Add photos (up to 4)</button>
+      <button type="button" class="btn secondary small" id="listing-add-photo"><span data-icon="photo"></span> Add photos (up to 4)</button>
       <input type="file" id="listing-file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
       <label>Title <input name="title" maxlength="100" autocomplete="off" /></label>
       <div class="two-col">
@@ -772,6 +772,7 @@
 
   <script src="https://cdn.ably.com/lib/ably.min-2.js"></script>
   <script src="/js/realtime.js"></script>
+  <script src="/js/icons.js"></script>
   <script src="/js/emoji.js"></script>
   <script src="/js/chat.js"></script>
   <script src="/js/stories.js"></script>

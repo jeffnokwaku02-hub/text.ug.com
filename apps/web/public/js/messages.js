@@ -109,15 +109,15 @@ function openMessageMenu(m, anchor) {
     el('button', { type: 'button', role: 'menuitem', class: `msg-menu-item ${cls}`, onclick: () => { closeMessageMenu(); onclick(); } }, label);
   const msgEl = anchor.closest('.msg');
   msgMenu.replaceChildren(
-    item('↩️ Reply', () => startReply(m, anchor)),
+    item([icon('reply'), 'Reply'], () => startReply(m, anchor)),
     ...(m.senderId === state.me.id
       ? [
-        m.audio ? null : item('✏️ Edit', () => startEdit(m, msgEl)),
-        item('🗑 Delete for everyone', () => deleteMessage(m), 'danger'),
+        m.audio ? null : item([icon('edit'), 'Edit'], () => startEdit(m, msgEl)),
+        item([icon('trash'), 'Delete for everyone'], () => deleteMessage(m), 'danger'),
       ]
       : [
-        item('🚩 Report message', () => openReport(m.senderId, m)),
-        item(`🚫 Block ${m.sender.displayName}`, () => confirmBlock(m.senderId, m.sender.displayName), 'danger'),
+        item([icon('flag'), 'Report message'], () => openReport(m.senderId, m)),
+        item([icon('block'), `Block ${m.sender.displayName}`], () => confirmBlock(m.senderId, m.sender.displayName), 'danger'),
       ])
   );
   msgMenu.hidden = false;

@@ -27,6 +27,7 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
   --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.2), 0 2px 4px rgba(0, 0, 0, 0.1);
   --topbar-h: 56px;
+  --bottomnav-h: 0px; /* phones: height of the bottom tab bar (set in the 760px query) */
   color-scheme: light;
 }
 
@@ -69,6 +70,9 @@ body {
 }
 button, input, textarea { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
+/* icons from icons.js: sized to the text around them, coloured like it */
+.ico { display: inline-flex; width: 1.2em; height: 1.2em; flex: none; vertical-align: -0.22em; }
+.ico svg { width: 100%; height: 100%; fill: currentColor; }
 h1, h2, h3 { line-height: 1.2; }
 
 /* ---------- buttons, inputs, tags ---------- */
@@ -200,7 +204,11 @@ input[type=checkbox], input[type=radio] { width: 20px; height: 20px; accent-colo
 .react-btn svg { width: 18px; height: 18px; fill: currentColor; }
 .react-btn:hover { background: var(--hover); }
 .msg:hover .react-btn, .react-btn:focus-visible, .react-btn[aria-expanded="true"] { opacity: 1; }
-@media (hover: none) { .react-btn { opacity: 0.55; } }
+/* Touch screens have no hover: the buttons stay hidden until the message is tapped (chat.js). */
+@media (hover: none) {
+  .react-btn { display: none; }
+  .msg.show-actions .react-btn, .react-btn[aria-expanded="true"] { display: inline-flex; opacity: 1; }
+}
 .reactions { display: flex; flex-wrap: wrap; gap: 4px; margin: -6px 8px 0; position: relative; z-index: 1; }
 .msg.mine .reactions { justify-content: flex-end; }
 .rchip {
@@ -935,19 +943,35 @@ label.pick:hover, .pick:hover { background: var(--hover); }
 }
 
 @media (max-width: 760px) {
-  .topbar { padding: 0 8px; grid-template-columns: auto 1fr auto; }
-  .tb-nav { justify-content: center; gap: 0; }
-  .tb-tab { padding: 0 10px; }
-  .tb-search:focus-within { left: 56px; right: 8px; }
+  /* Phones: the section tabs move to a bar along the bottom (easy to reach with a thumb);
+     the top bar keeps the logo, search and profile. */
+  :root { --bottomnav-h: calc(58px + env(safe-area-inset-bottom)); }
+  .app-body { padding-bottom: var(--bottomnav-h); }
+  .topbar { padding: 0 8px; grid-template-columns: minmax(0, 1fr) auto; }
+  .tb-logo-word { display: inline; font-size: 19px; }
+  .tb-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: var(--bottomnav-h);
+    padding: 0 4px env(safe-area-inset-bottom); justify-content: space-around; gap: 0;
+    background: var(--navy); border-top: 3px solid var(--gold);
+  }
+  .tb-tab { flex: 1; max-width: 72px; height: 44px; padding: 0; justify-content: center; }
+  .tb-tab svg { width: 24px; height: 24px; }
+  /* typing: hide the tab bar so it doesn't sit between the message box and the keyboard */
+  .app-body:has(:is(input:not([type=checkbox], [type=radio], [type=file]), textarea):focus) { padding-bottom: 0; --bottomnav-h: 0px; }
+  .app-body:has(:is(input:not([type=checkbox], [type=radio], [type=file]), textarea):focus) .tb-nav { display: none; }
+  .tb-search:focus-within { left: 8px; right: 8px; }
+  .toast { bottom: calc(var(--bottomnav-h) + 16px); }
+  /* iOS zooms into any text box under 16px when it's tapped */
+  input:not([type=checkbox], [type=radio]), textarea, select { font-size: 16px !important; }
 
   .view-chats { grid-template-columns: 1fr; }
   .mobile-only { display: inline-flex !important; }
   .sidebar {
-    position: fixed; top: var(--topbar-h); bottom: 0; left: 0; width: min(360px, 88vw); z-index: 20;
+    position: fixed; top: var(--topbar-h); bottom: var(--bottomnav-h); left: 0; width: min(360px, 88vw); z-index: 20;
     transform: translateX(-100%); transition: transform 0.2s ease; box-shadow: var(--shadow-lg);
   }
   .sidebar-open .sidebar { transform: none; }
-  .sidebar-open .backdrop { display: block; position: fixed; inset: var(--topbar-h) 0 0 0; background: rgba(0, 0, 0, 0.4); z-index: 10; }
+  .sidebar-open .backdrop { display: block; position: fixed; inset: var(--topbar-h) 0 var(--bottomnav-h) 0; background: rgba(0, 0, 0, 0.4); z-index: 10; }
   .chat-head { padding: 8px; gap: 8px; }
   .chat-actions .btn { padding: 5px 8px; }
   .messages { padding: 10px 10px 6px; }

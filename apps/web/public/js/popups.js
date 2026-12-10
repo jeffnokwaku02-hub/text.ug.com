@@ -147,7 +147,7 @@ function createPopup(conv) {
   });
   p.input.addEventListener('focus', () => { clearUnread(key); markRead(conv); });
 
-  // Like the real thing: a 👍 button when empty, a send button when typing.
+  // A 👍 quick-send button when the box is empty, a send button while typing.
   const sendBtn = el('button', { type: 'button', class: 'pw-send', 'aria-label': 'Send a thumbs up' });
   const updateSendButton = () => {
     const typing = !!p.input.value.trim();

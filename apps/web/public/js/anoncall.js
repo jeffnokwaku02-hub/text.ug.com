@@ -25,7 +25,7 @@ function renderRcLobby() {
         ? 'Turn on anonymous mode to start. You get 7 days free, then GH₵ 10 for 30 days.'
         : 'Anon Call is part of anonymous mode (GH₵ 10 for 30 days).'),
       canAnon ? el('button', { type: 'button', class: 'btn anon-gold', onclick: () => openAnonDialog() },
-        me.anon?.active ? '🕶️ Turn on anonymous mode' : '🕶️ Get anonymous mode') : null);
+        me.anon?.active ? 'Turn on anonymous mode' : 'Get anonymous mode') : null);
   }
   $('rc-gate').replaceChildren(...(gate ? [gate] : []));
   document.querySelectorAll('.rc-go').forEach((b) => { b.disabled = !persona; });
@@ -35,7 +35,7 @@ function renderRcCount(c) {
   if (!c) return;
   const looking = c.waiting.audio + c.waiting.video;
   const parts = [];
-  if (looking) parts.push(`${looking} ${looking === 1 ? 'person' : 'people'} looking (🎙️ ${c.waiting.audio} · 📹 ${c.waiting.video})`);
+  if (looking) parts.push(`${looking} ${looking === 1 ? 'person' : 'people'} looking (${c.waiting.audio} audio · ${c.waiting.video} video)`);
   if (c.inCalls) parts.push(`${c.inCalls} in calls`);
   $('rc-count').textContent = parts.length ? parts.join(' · ') : 'Nobody is looking right now. Start a call and wait for the next person.';
 }
@@ -70,7 +70,7 @@ function showStage() {
 
 function showSearching(text = 'Looking for someone…') {
   rcStage.classList.remove('connected');
-  $('rc-avatar').replaceChildren(el('span', { class: 'avatar xl rc-search-avatar' }, '🕶️'));
+  $('rc-avatar').replaceChildren(el('span', { class: 'avatar xl rc-search-avatar' }, icon('incognito')));
   $('rc-name').textContent = 'Anon Call';
   setRcStatus(text);
   $('rc-next').disabled = true;

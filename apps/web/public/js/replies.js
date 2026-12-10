@@ -9,8 +9,8 @@ const REPLY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8V4
 function replySnippet(q) {
   if (!q || q.deleted) return 'Original message was deleted';
   if (q.body) return q.body.length > 120 ? `${q.body.slice(0, 120)}…` : q.body;
-  if (q.image) return '📷 Photo';
-  if (q.audio) return '🎤 Voice note';
+  if (q.image) return 'Photo';
+  if (q.audio) return 'Voice note';
   return 'Message';
 }
 const previewOf = (m) => ({

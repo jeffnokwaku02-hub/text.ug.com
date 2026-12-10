@@ -36,7 +36,7 @@ function renderGroupCallActions() {
     box.prepend(el('button', {
       type: 'button', class: 'btn small success join-call', disabled: inIt,
       onclick: () => joinGroupCall(live.callId, live.kind),
-    }, inIt ? 'In call' : `${live.kind === 'video' ? '📹' : '📞'} Join call · ${live.userIds.length}`));
+    }, inIt ? 'In call' : [icon(live.kind === 'video' ? 'videocam' : 'phone'), `Join call · ${live.userIds.length}`]));
     return;
   }
   const make = (kind, label) => {

@@ -16,12 +16,11 @@
 .shortcut:hover { background: var(--hover); }
 .shortcut .avatar { width: 36px; height: 36px; font-size: 13px; box-shadow: 0 0 0 2px var(--gold); }
 .shortcut-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* one calm style for every shortcut: navy tile, gold edge */
 .sc-icon {
-  width: 36px; height: 36px; border-radius: 11px; display: inline-grid; place-items: center; flex: none;
-  font-size: 18px; font-weight: 800; color: var(--gold); background: var(--navy); box-shadow: inset 0 -3px 0 var(--gold);
+  width: 36px; height: 36px; border-radius: 50%; display: inline-grid; place-items: center; flex: none;
+  font-size: 18px; font-weight: 700; color: var(--accent-text); background: var(--secondary);
 }
-.shortcut:hover .sc-icon { background: var(--accent); }
+.shortcut:hover .sc-icon { background: var(--secondary-hover); }
 .home-left-foot {
   margin-top: auto; padding: 14px 10px 4px; border-top: 1px solid var(--divider);
   color: var(--muted); font-size: 12.5px; flex: none;
@@ -50,6 +49,8 @@
 }
 .composer-act:hover { background: var(--accent-soft); border-color: var(--gold); }
 .ca-icon { font-size: 20px; }
+/* the emoji span also has class "feeling"; don't give it the feeling-chip border */
+.ca-icon.feeling { border: 0; background: none; padding: 0; border-radius: 0; font-size: 20px; }
 
 /* ---------- post card ---------- */
 .post { overflow: hidden; }
@@ -358,7 +359,11 @@ body.is-anon .topbar { background: linear-gradient(90deg, #1b1b1f, var(--navy-de
   .photo-picks { grid-template-columns: repeat(2, 1fr); }
   .two-col { grid-template-columns: 1fr; }
   .post-body.big { font-size: 19px; }
-  .composer-act { font-size: 14px; gap: 4px; }
+  .composer-actions { gap: 6px; }
+  .composer-act { flex: 1; min-width: 0; padding: 0 6px; font-size: 13.5px; gap: 4px; }
+  .composer-card { padding: 12px 12px 8px; }
+  .post-actions { gap: 6px; padding: 8px 12px 12px; }
+  .pa { flex: 1; min-width: 0; padding: 0 6px; font-size: 13.5px; gap: 4px; }
   .page-cover { height: 120px; }
 }
 
@@ -391,3 +396,33 @@ body.is-anon .topbar { background: linear-gradient(90deg, #1b1b1f, var(--navy-de
   .rc-stage .call-btn { width: 50px; height: 50px; }
   .rc-stage .call-btn.rc-next { width: auto; padding: 0 16px; }
 }
+
+/* ---------- icons next to labels (icons.js) ---------- */
+.msg-menu-item { display: flex; align-items: center; gap: 10px; }
+.msg-menu-item .ico { color: var(--muted); font-size: 18px; width: 20px; height: 20px; }
+.msg-menu-item.danger .ico { color: inherit; }
+.home-chip, .back-link, .ev-place { display: inline-flex; align-items: center; gap: 6px; }
+.home-chip .ico { color: var(--accent-text); }
+.ev-place .ico { width: 16px; height: 16px; }
+.ca-icon.ico { width: 22px; height: 22px; }
+.ca-icon.photo { color: #2e9e5b; }
+.ca-icon.feeling { color: var(--gold); }
+.ca-icon.event { color: #d6455d; }
+.sc-icon .ico { width: 20px; height: 20px; }
+.side-icon .ico { width: 20px; height: 20px; }
+.ps-like-badge { color: var(--navy-deep); }
+.ps-like-badge .ico { width: 12px; height: 12px; }
+.cmt-send { display: inline-grid; place-items: center; }
+.cmt-send .ico { width: 20px; height: 20px; }
+.post-vis { width: 13px; height: 13px; vertical-align: -2px; }
+.anon-mask, .rc-mask { color: var(--gold); }
+.anon-mask .ico { width: 34px; height: 34px; }
+.rc-mask .ico { width: 46px; height: 46px; }
+.rc-search-avatar .ico { width: 50%; height: 50%; color: var(--gold); }
+.anon-facts li { display: flex; align-items: flex-start; gap: 10px; }
+.anon-facts li > .ico { color: var(--accent-text); margin-top: 1px; }
+.menu-icon .ico { width: 20px; height: 20px; }
+.menu-item.anon-item .menu-icon { color: var(--gold); }
+.rc-go .ico, .rc-next .ico { width: 20px; height: 20px; }
+#rc-report .ico { width: 24px; height: 24px; }
+.join-call .ico { width: 16px; height: 16px; }

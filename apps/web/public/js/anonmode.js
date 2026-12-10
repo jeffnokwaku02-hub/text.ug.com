@@ -86,7 +86,7 @@ function renderAnonDialog() {
       ? el('button', { type: 'button', class: 'btn primary', onclick: () => setAnonMode(false) }, `Switch back to ${me.account.displayName}`)
       : s?.active
         ? el('button', { type: 'button', class: 'btn anon-gold', onclick: () => setAnonMode(true) },
-          s.trialStartedAt ? '🕶️ Turn on anonymous mode' : '🕶️ Start free trial')
+          s.trialStartedAt ? 'Turn on anonymous mode' : 'Start free trial')
         : null
   );
 }
@@ -125,11 +125,11 @@ function anonMenuItems() {
     el('span', { class: 'menu-icon' }, icon), el('span', { class: 'menu-item-text' }, el('span', {}, label), sub ? el('small', {}, sub) : null));
   if (me.isPersona) {
     return [
-      item('👤', `Switch back to ${me.account.displayName}`, 'Leave anonymous mode', () => setAnonMode(false), 'anon-item'),
-      item('🕶️', 'Anonymous mode', anonSummary(me.anon), openAnonDialog),
+      item(icon('person'), `Switch back to ${me.account.displayName}`, 'Leave anonymous mode', () => setAnonMode(false), 'anon-item'),
+      item(icon('incognito'), 'Anonymous mode', anonSummary(me.anon), openAnonDialog),
     ];
   }
-  return [item('🕶️', me.anon?.active ? 'Go anonymous' : 'Anonymous mode', anonSummary(me.anon), openAnonDialog, 'anon-item')];
+  return [item(icon('incognito'), me.anon?.active ? 'Go anonymous' : 'Anonymous mode', anonSummary(me.anon), openAnonDialog, 'anon-item')];
 }
 
 function renderAnonChip() {
@@ -152,7 +152,7 @@ socket.on('init', (data) => {
   renderAnonChip();
   let notice = null;
   try { notice = sessionStorage.getItem('textug:anon-notice'); sessionStorage.removeItem('textug:anon-notice'); } catch {}
-  if (notice === 'on') toast(`🕶️ You’re anonymous now as “${data.me.displayName}”.`);
+  if (notice === 'on') toast(`You’re anonymous now as “${data.me.displayName}”.`);
   if (notice === 'off') toast(`Welcome back, ${data.me.displayName}.`);
   if (notice === 'login-unpaid') { toast('You’re logged in with your account. Your free week of anonymous mode is over, so pay to keep using it.'); setTimeout(openAnonDialog, 400); }
   if (notice === 'expired') { toast('Your anonymous access has ended, so you’re back on your account.'); setTimeout(openAnonDialog, 400); }
@@ -162,7 +162,7 @@ socket.on('init', (data) => {
   const result = params.get('anon');
   if (result) {
     history.replaceState(null, '', location.pathname);
-    if (result === 'paid') toast(`Payment received. Anonymous mode is yours until ${fmtDate(data.me.anon?.paidUntil ?? Date.now())}. 🎉`);
+    if (result === 'paid') toast(`Payment received. Anonymous mode is yours until ${fmtDate(data.me.anon?.paidUntil ?? Date.now())}.`);
     else toast('The payment didn’t go through. You haven’t been charged. Please try again.');
     setTimeout(openAnonDialog, 400);
   }

@@ -24,7 +24,7 @@ socket.on('me', () => { renderHeader(); renderFriendsPage(); });
 socket.on('friendNotice', ({ type, from }) => {
   toast(type === 'request'
     ? `${from.displayName} sent you a friend request.`
-    : `${from.displayName} accepted your friend request. You're friends now!`);
+    : `${from.displayName} accepted your friend request.`);
 });
 
 const peopleWith = (status) =>
@@ -56,7 +56,7 @@ function renderFriendActions() {
   if (state.me.isAnon) {
     nodes = [button('+ Add friend', 'soft', openPublicDialog, 'Create an account to add friends')];
   } else if (status === 'friends') {
-    nodes = [button('✓ Friends', 'secondary friends-btn', async (e) => {
+    nodes = [button([icon('check'), 'Friends'], 'secondary friends-btn', async (e) => {
       if (!confirm(`Remove ${p.displayName} from your friends?`)) return;
       await act('remove')(e);
     }, 'Click to unfriend')];

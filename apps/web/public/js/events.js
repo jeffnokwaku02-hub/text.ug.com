@@ -35,12 +35,12 @@ function eventCard(ev) {
     el('div', { class: 'ev-body' },
       el('small', { class: `ev-when ${started ? 'live' : ''}` }, started ? `Happening now · started ${fmtEventDate(ev.startsAt)}` : fmtEventDate(ev.startsAt)),
       el('strong', { class: 'ev-title' }, ev.title),
-      el('span', { class: 'ev-place' }, `📍 ${ev.place}`),
+      el('span', { class: 'ev-place' }, icon('place'), ev.place),
       ev.details ? richText(ev.details.length > 160 ? `${ev.details.slice(0, 160)}…` : ev.details, 'ev-details') : null,
       el('small', { class: 'ev-count' }, `${ev.going} going · ${ev.interested} interested · hosted by ${mine ? 'you' : ev.creator.displayName}`),
       el('div', { class: 'ev-actions' },
-        rsvp('interested', ev.myStatus === 'interested' ? '★ Interested' : '☆ Interested'),
-        rsvp('going', ev.myStatus === 'going' ? '✓ Going' : 'Going'),
+        rsvp('interested', ev.myStatus === 'interested' ? [icon('star'), 'Interested'] : [icon('starOutline'), 'Interested']),
+        rsvp('going', ev.myStatus === 'going' ? [icon('check'), 'Going'] : 'Going'),
         mine ? el('button', { type: 'button', class: 'btn danger small', onclick: async () => {
           if (!confirm(`Cancel “${ev.title}”? It will be removed for everyone.`)) return;
           failed(await emitAsync('event:delete', ev.id));
@@ -53,7 +53,7 @@ function renderEvents() {
     .filter((ev) => (eventsUi.tab === 'going' ? ev.myStatus === 'going' : eventsUi.tab === 'mine' ? ev.creator.id === state.me.id : true));
   const titles = { upcoming: 'Upcoming events', going: 'Events you’re going to', mine: 'Events you’re hosting' };
   const empties = {
-    upcoming: 'No upcoming events. Create one and invite everyone!',
+    upcoming: 'No upcoming events.',
     going: 'You haven’t said you’re going to anything yet.',
     mine: 'You aren’t hosting any events.',
   };
@@ -74,7 +74,7 @@ function setEventCover(file) {
   eventCover = file ? { file, url: URL.createObjectURL(file) } : null;
   $('event-cover-img').hidden = !eventCover;
   if (eventCover) $('event-cover-img').src = eventCover.url;
-  $('event-cover-label').textContent = eventCover ? 'Change cover photo' : '🖼️ Add a cover photo (optional)';
+  $('event-cover-label').textContent = eventCover ? 'Change cover photo' : 'Add a cover photo (optional)';
 }
 
 function openEventDialog() {

@@ -64,8 +64,8 @@ function showNotification(title, body, { tag, onClick, requireInteraction = fals
 
 function messagePreview(m) {
   if (m.body) return m.body.length > 140 ? `${m.body.slice(0, 140)}…` : m.body;
-  if (m.image) return '📷 Sent a photo';
-  if (m.audio) return '🎤 Sent a voice note';
+  if (m.image) return 'Sent a photo';
+  if (m.audio) return 'Sent a voice note';
   return 'New message';
 }
 
@@ -172,7 +172,7 @@ function notifyMenuItems() {
         renderNotifyBanner();
         renderMe();
       },
-    }, el('span', { class: 'menu-icon' }, on ? '🔔' : '🔕'), el('span', {}, `Desktop notifications: ${on ? 'On' : 'Off'}`)),
+    }, el('span', { class: 'menu-icon' }, icon(on ? 'bell' : 'bellOff')), el('span', {}, `Desktop notifications: ${on ? 'On' : 'Off'}`)),
     el('button', {
       type: 'button', class: 'menu-item', role: 'menuitemcheckbox', 'aria-checked': String(notifySettings.sound),
       onclick: () => {
@@ -182,6 +182,6 @@ function notifyMenuItems() {
         if (notifySettings.sound) { lastSound = 0; playPing(); }
         renderMe();
       },
-    }, el('span', { class: 'menu-icon' }, notifySettings.sound ? '🔊' : '🔇'), el('span', {}, `Message sounds: ${notifySettings.sound ? 'On' : 'Off'}`)),
+    }, el('span', { class: 'menu-icon' }, icon(notifySettings.sound ? 'volume' : 'volumeOff')), el('span', {}, `Message sounds: ${notifySettings.sound ? 'On' : 'Off'}`)),
   ];
 }
