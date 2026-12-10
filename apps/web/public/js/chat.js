@@ -523,15 +523,27 @@ function openConv(conv, { show = true } = {}) {
 
 const socket = io();
 
+// "Reconnecting…" only appears if the connection stays down for a few seconds: phones and
+// laptops drop it briefly all the time (switching apps, waking up, changing Wi-Fi).
+let connBannerTimer = null;
+function connectionLost(why) {
+  console.warn('[TextUG] live connection lost:', why);
+  $('conn-status').title = `Live updates paused (${why}). Trying again…`;
+  if (!connBannerTimer && $('conn-status').hidden) connBannerTimer = setTimeout(() => { $('conn-status').hidden = false; }, 4000);
+}
 socket.on('connect_error', (err) => {
-  if (err.message === 'unauthorized') location.href = '/login';
-  $('conn-status').hidden = false;
+  if (err.message === 'unauthorized') { location.href = '/login'; return; }
+  connectionLost(err.message);
 });
-socket.on('connect', () => ($('conn-status').hidden = true));
+socket.on('connect', () => {
+  clearTimeout(connBannerTimer);
+  connBannerTimer = null;
+  $('conn-status').hidden = true;
+});
 socket.on('disconnect', (reason) => {
   // the server also disconnects us when you switch between your account and anonymous mode
   if (reason === 'io server disconnect') { if (!window.textugSwitching) location.href = '/login'; }
-  else $('conn-status').hidden = false;
+  else connectionLost(reason);
 });
 
 socket.on('init', (data) => {

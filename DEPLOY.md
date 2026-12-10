@@ -89,7 +89,8 @@ You can also deploy straight from your computer without GitHub. Run `npx vercel`
 | A page says "Something went wrong" | Vercel → your project → **Logs** shows the error. |
 | Messages only appear after refreshing | `ABLY_API_KEY` is missing or wrong. Check `/api/health`. |
 | Photos don't upload | Blob isn't connected. Check `/api/health`. |
-| "Reconnecting…" stays on screen | Usually Ably. Check that the key is the Root key, or one with *publish*, *subscribe* and *presence*. |
+| "Reconnecting…" stays on screen | Usually Ably. Open `/api/health`: `realtimeStatus` shows Ably's own error. Check that the key is the Root key, or one with *publish*, *subscribe* and *presence*. |
+| Ably error 40168 ("not compatible with your account, which uses MAU pricing") | Newer Ably accounts only accept `@ably/pubsub-server` (server) and `@ably/pubsub-device` (browser). TextUG uses both; don't switch back to the old `ably` package. |
 | Calls ring but never connect | The two people are on different networks. Add a TURN server to `ICE_SERVERS`. |
 
 ## Good to know

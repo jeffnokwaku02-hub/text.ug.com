@@ -9,9 +9,9 @@
     ".": "./src/index.js"
   },
   "dependencies": {
+    "@ably/pubsub-server": "^3.4.0",
     "@neondatabase/serverless": "^1.0.0",
     "@vercel/blob": "^1.0.0",
-    "ably": "^2.6.0",
     "cookie-parser": "^1.4.7",
     "express": "^4.21.2"
   }

@@ -16,10 +16,11 @@ export const channelName = (ch) => PREFIX + ch;
 
 function ablyProvider(key) {
   let rest = null;
+  // @ably/pubsub-server: Ably accounts on per-user (MAU) pricing refuse the older "ably" package.
   const client = async () => {
     if (!rest) {
-      const Ably = (await import('ably')).default;
-      rest = new Ably.Rest({ key });
+      const { createHttpClient } = await import('@ably/pubsub-server');
+      rest = createHttpClient({ key });
     }
     return rest;
   };
@@ -63,6 +64,12 @@ function ablyProvider(key) {
       });
     },
     clientConfig: () => ({ provider: 'ably', prefix: PREFIX }),
+    // For /api/health: prove the key works (Ably rejects a bad or limited key here).
+    async check() {
+      const r = await client();
+      await r.auth.requestToken({ clientId: 'health-check', ttl: 60 * 1000 });
+      await r.channels.get(channelName('health')).publish('ping', Date.now());
+    },
   };
 }
 
@@ -86,6 +93,7 @@ function localProvider() {
       return out;
     },
     async token() { return null; },
+    async check() {},
     clientConfig: () => ({ provider: 'local' }),
     // Called by the dev server's /api/realtime/stream route for one tab.
     attach({ conn, userId, send }) {

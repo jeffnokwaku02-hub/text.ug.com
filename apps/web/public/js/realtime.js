@@ -122,26 +122,36 @@
       return new Promise((resolve, reject) => {
         const es = new EventSource(`/api/realtime/stream?conn=${encodeURIComponent(conn)}`);
         let opened = false;
-        es.onopen = () => { opened = true; resolve(); };
+        let lastHeard = Date.now();
+        // The server sends a heartbeat every 15s. A connection can die without any error
+        // (Wi-Fi change, laptop sleep), so if nothing arrives for 40s, start a new one.
+        const watchdog = setInterval(() => {
+          if (opened && Date.now() - lastHeard > 40000) { close(); lost(); }
+        }, 5000);
+        const close = () => { clearInterval(watchdog); es.close(); };
+        es.onopen = () => { opened = true; lastHeard = Date.now(); resolve(); };
         es.onmessage = (e) => {
+          lastHeard = Date.now();
           let msg;
           try { msg = JSON.parse(e.data); } catch { return; }
+          if (msg.name === '__ping') return;
           if (msg.name === '__presence') presenceChange(msg.data.userId, msg.data.conn, msg.data.action === 'enter');
           else if (msg.name === '__presence_sync') presenceSync(msg.data.members);
           else deliver(msg.name, msg.data);
         };
         es.onerror = () => {
-          es.close();
+          close();
           if (!opened) return reject(new Error('stream failed'));
           lost();
         };
-        transport = { close: () => es.close() };
+        transport = { kind: 'local', close };
       });
     }
 
     async function openAbly(cfg) {
-      if (!window.Ably) throw new Error('Ably library missing');
-      const client = new window.Ably.Realtime({ authUrl: '/api/realtime/token', authMethod: 'GET', closeOnUnload: true });
+      // @ably/pubsub-device (served from /vendor): the browser client Ably requires on per-user pricing
+      if (!window.AblyPubSub) throw new Error('Ably library missing');
+      const client = window.AblyPubSub.createClient({ authUrl: '/api/realtime/token', authMethod: 'GET', closeOnUnload: true });
       transport = { close: () => client.close() };
       await new Promise((resolve, reject) => {
         client.connection.once('connected', resolve);
@@ -257,6 +267,21 @@
     window.addEventListener('pagehide', () => {
       if (conn) navigator.sendBeacon('/api/bye', JSON.stringify({ conn }));
     });
+    // Back/forward navigation can restore this page from memory after the server was told it
+    // closed: start a fresh connection instead of using the dead one.
+    window.addEventListener('pageshow', (e) => { if (e.persisted) restart(); });
+    // Don't wait for the retry timer when the network comes back or the tab is looked at again.
+    const retryNow = () => {
+      if (socket.connected || connecting) return;
+      clearTimeout(retryTimer);
+      connect();
+    };
+    window.addEventListener('online', () => {
+      // the local stream may have died silently while offline; Ably checks its own connection
+      if (socket.connected && transport?.kind === 'local') { fire('disconnect', 'network changed'); restart(); }
+      else retryNow();
+    });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') retryNow(); });
 
     // Start once every page script has added its listeners.
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => connect(), { once: true });

@@ -309,7 +309,8 @@ export function createApp({ viewsDir } = {}) {
     ]);
     // let everyone else add this person (anonymous identities aren't on their lists yet)
     hub.socket.broadcast.emit('person', { ...publicUser(me), online: true, lastSeen: null });
-    await hub.flush();
+    // Telling others is nice to have: if it fails, still let this tab in.
+    await hub.flush().catch((err) => console.error('connect: could not announce the new tab:', err.message));
     res.json({
       conn, tag: tagOf(req.cookies.sid), userId: me.id, realtime: realtime.clientConfig(),
       init: { me: selfMe, rooms, people, stories, friends, groups, blocks, groupCalls },
@@ -335,7 +336,8 @@ export function createApp({ viewsDir } = {}) {
       const online = await realtime.online();
       send('__presence_sync', { members: [...online].map(([userId, conns]) => ({ userId, conns: [...conns] })) });
       const detach = realtime.attach({ conn: tab.conn, userId: me.id, send });
-      const ping = setInterval(() => res.write(': ping\n\n'), 25000);
+      // A visible heartbeat, so the tab can tell a quiet stream from a dead one.
+      const ping = setInterval(() => send('__ping', Date.now()), 15000);
       req.on('close', () => { clearInterval(ping); detach(); });
     }));
   }
@@ -392,9 +394,23 @@ export function createApp({ viewsDir } = {}) {
     res.json({ ok: true, removedFiles: orphans.length });
   }));
 
+  // Says which services are in use and whether each one actually answers.
   app.get('/api/health', wrap(async (req, res) => {
     const { sql } = await import('./db.js');
-    res.json({ ok: true, database: await sql.kind(), realtime: realtime.name, storage: storageKind });
+    const probe = async (fn) => {
+      try { await fn(); return 'ok'; } catch (err) { return `error: ${err.code ? `${err.code} ` : ''}${err.message}`.slice(0, 200); }
+    };
+    const [database, realtimeStatus] = await Promise.all([
+      probe(() => sql.one('SELECT 1 AS ok')),
+      probe(() => realtime.check()),
+    ]);
+    const ok = database === 'ok' && realtimeStatus === 'ok';
+    res.status(ok ? 200 : 503).json({
+      ok,
+      database: await sql.kind(), databaseStatus: database,
+      realtime: realtime.name, realtimeStatus,
+      storage: storageKind,
+    });
   }));
 
   app.use((err, req, res, _next) => {
