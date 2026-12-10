@@ -68,7 +68,7 @@ function ablyProvider(key) {
     async check() {
       const r = await client();
       await r.auth.requestToken({ clientId: 'health-check', ttl: 60 * 1000 });
-      await r.channels.get(channelName('health')).publish('ping', Date.now());
+      await r.channels.get(channelName('health')).publish('ping', { at: Date.now() }); // Ably takes text, objects or binary, not bare numbers
     },
   };
 }
